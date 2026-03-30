@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+@theme {
+  /* 🎨 PRIMITIVE TOKENS */
+  --color-blue-50: #EBF3FB;
+  --color-blue-100: #D6E8F7;
+  --color-blue-200: #ADD1EF;
+  --color-blue-300: #85BAE7;
+  --color-blue-400: #5CA3DF;
+  --color-blue-500: #2E75B6;
+  --color-blue-600: #245E92;
+  --color-blue-700: #1B476D;
+  --color-blue-800: #122F49;
+  --color-blue-900: #1F3864;
+  --color-blue-950: #0D1F37;
+
+  --color-navy-50: #E8EBF0;
+  --color-navy-100: #D1D7E1;
+  --color-navy-200: #A3AFBF;
+  --color-navy-300: #7588A1;
+  --color-navy-400: #476083;
+  --color-navy-500: #1F3864;
+  --color-navy-600: #192D50;
+  --color-navy-700: #13223C;
+  --color-navy-800: #0C1628;
+  --color-navy-900: #060B14;
+  --color-navy-950: #03060A;
+
+  --color-green-50: #ECFDF5;
+  --color-green-100: #D1FAE5;
+  --color-green-200: #A7F3D0;
+  --color-green-300: #6EE7B7;
+  --color-green-400: #34D399;
+  --color-green-500: #10B981;
+  --color-green-600: #059669;
+  --color-green-700: #047857;
+  --color-green-800: #065F46;
+  --color-green-900: #064E3B;
+  --color-green-950: #022C22;
+
+  --color-yellow-50: #FFFBEB;
+  --color-yellow-100: #FEF3C7;
+  --color-yellow-200: #FDE68A;
+  --color-yellow-300: #FCD34D;
+  --color-yellow-400: #FBBF24;
+  --color-yellow-500: #F59E0B;
+  --color-yellow-600: #D97706;
+  --color-yellow-700: #B45309;
+  --color-yellow-800: #92400E;
+  --color-yellow-900: #78350F;
+  --color-yellow-950: #451A03;
+
+  --color-red-50: #FEF2F2;
+  --color-red-100: #FEE2E2;
+  --color-red-200: #FECACA;
+  --color-red-300: #FCA5A5;
+  --color-red-400: #F87171;
+  --color-red-500: #EF4444;
+  --color-red-600: #DC2626;
+  --color-red-700: #B91C1C;
+  --color-red-800: #991B1B;
+  --color-red-900: #7F1D1D;
+  --color-red-950: #450A0A;
+
+  --color-gray-0: #FFFFFF;
+  --color-gray-50: #F9FAFB;
+  --color-gray-100: #F3F4F6;
+  --color-gray-200: #E5E7EB;
+  --color-gray-300: #D1D5DB;
+  --color-gray-400: #9CA3AF;
+  --color-gray-500: #6B7280;
+  --color-gray-600: #4B5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1F2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
+
+  --color-orange-50: #FFF7ED;
+  --color-orange-100: #FFEDD5;
+  --color-orange-200: #FED7AA;
+  --color-orange-300: #FDBA74;
+  --color-orange-400: #FB923C;
+  --color-orange-500: #F97316;
+  --color-orange-600: #EA580C;
+  --color-orange-700: #C2410C;
+  --color-orange-800: #9A3412;
+  --color-orange-900: #7C2D12;
+  --color-orange-950: #431407;
+
+  /* 🧩 SEMANTIC TOKENS */
+  --color-brand-primary: #2E75B6;
+  --color-brand-primary-hover: #245E92;
+  --color-brand-primary-light: #EBF3FB;
+  --color-brand-dark: #1F3864;
+  --color-brand-dark-hover: #192D50;
+
+  --color-bg-base: #FFFFFF;
+  --color-bg-subtle: #F9FAFB;
+  --color-bg-muted: #F3F4F6;
+  --color-bg-inverse: #111827;
+  --color-bg-brand-subtle: #EBF3FB;
+
+  --color-text-primary: #111827;
+  --color-text-secondary: #4B5563;
+  --color-text-muted: #9CA3AF;
+  --color-text-inverse: #FFFFFF;
+  --color-text-brand: #2E75B6;
+  --color-text-brand-dark: #1F3864;
+
+  --color-border-base: #E5E7EB;
+  --color-border-subtle: #F3F4F6;
+  --color-border-strong: #D1D5DB;
+  --color-border-brand: #2E75B6;
+  --color-border-brand-light: #ADD1EF;
+
+  --color-success: #10B981;
+  --color-success-light: #ECFDF5;
+  --color-success-medium: #A7F3D0;
+  --color-success-dark: #047857;
+  --color-success-border: #6EE7B7;
+
+  --color-warning: #F59E0B;
+  --color-warning-light: #FFFBEB;
+  --color-warning-medium: #FDE68A;
+  --color-warning-dark: #B45309;
+  --color-warning-border: #FCD34D;
+
+  --color-danger: #EF4444;
+  --color-danger-light: #FEF2F2;
+  --color-danger-medium: #FECACA;
+  --color-danger-dark: #B91C1C;
+  --color-danger-border: #FCA5A5;
+
+  --color-info: #2E75B6;
+  --color-info-light: #EBF3FB;
+  --color-info-medium: #ADD1EF;
+  --color-info-dark: #1B476D;
+  --color-info-border: #85BAE7;
+
+  --color-level-beginner: #10B981;
+  --color-level-beginner-light: #ECFDF5;
+  --color-level-beginner-border: #6EE7B7;
+  --color-level-beginner-text: #047857;
+  --color-level-intermediate: #F59E0B;
+  --color-level-intermediate-light: #FFFBEB;
+  --color-level-intermediate-border: #FCD34D;
+  --color-level-intermediate-text: #B45309;
+  --color-level-advanced: #EF4444;
+  --color-level-advanced-light: #FEF2F2;
+  --color-level-advanced-border: #FCA5A5;
+  --color-level-advanced-text: #B91C1C;
+
+  --color-game-streak: #F97316;
+  --color-game-streak-light: #FFF7ED;
+  --color-game-badge: #2E75B6;
+  --color-game-gold: #F59E0B;
+  --color-game-silver: #9CA3AF;
+  --color-game-bronze: #EA580C;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui;
+  --font-mono: "JetBrains Mono", ui-monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  --shadow-brand: 0 4px 14px 0 rgb(46 117 182 / 0.3);
+  --shadow-card: 0 2px 8px 0 rgb(31 56 100 / 0.08);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --color-brand-primary: #5CA3DF;
+    --color-brand-primary-hover: #2E75B6;
+    --color-brand-primary-light: #122F49;
+    --color-brand-dark: #ADD1EF;
+    --color-brand-dark-hover: #D6E8F7;
+    --color-bg-base: #111827;
+    --color-bg-subtle: #1F2937;
+    --color-bg-muted: #374151;
+    --color-bg-inverse: #FFFFFF;
+    --color-bg-brand-subtle: #122F49;
+    --color-text-primary: #F9FAFB;
+    --color-text-secondary: #D1D5DB;
+    --color-text-muted: #6B7280;
+    --color-text-inverse: #111827;
+    --color-text-brand: #5CA3DF;
+    --color-text-brand-dark: #ADD1EF;
+    --color-border-base: #374151;
+    --color-border-subtle: #1F2937;
+    --color-border-strong: #4B5563;
+    --color-border-brand: #5CA3DF;
+    --color-border-brand-light: #245E92;
+  }
+}
+
+@layer components {
+  /* Card */
+  .card { 
+    @apply bg-bg-base border border-border-base rounded-xl shadow-[var(--shadow-card)] p-6; 
+  }
+  .card-subtle { 
+    @apply bg-bg-subtle border border-border-subtle rounded-xl p-6; 
+  }
+
+  /* Button */
+  .btn-primary {
+    @apply bg-brand-primary hover:bg-brand-primary-hover text-text-inverse
+           font-semibold px-4 py-2 rounded-lg transition-colors duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply bg-transparent border border-brand-primary hover:bg-brand-primary-light
+           text-brand-primary font-semibold px-4 py-2 rounded-lg transition-colors duration-200;
+  }
+  .btn-ghost {
+    @apply bg-transparent hover:bg-bg-subtle text-text-secondary
+           font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+  }
+  .btn-danger {
+    @apply bg-danger hover:bg-danger-dark text-text-inverse
+           font-semibold px-4 py-2 rounded-lg transition-colors duration-200;
+  }
+/* Badge base */
+.badge { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; 
+}
+
+/* Badge variants */
+.badge-success { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-success-light text-success-dark border border-success-border; 
+}
+
+.badge-warning { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-warning-light text-warning-dark border border-warning-border; 
+}
+
+.badge-danger { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-danger-light text-danger-dark border border-danger-border; 
+}
+
+.badge-info { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-info-light text-info-dark border border-info-border; 
+}
+
+/* Level Badge */
+.badge-beginner { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-level-beginner-light text-level-beginner-text border border-level-beginner-border; 
+}
+
+.badge-intermediate { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-level-intermediate-light text-level-intermediate-text border border-level-intermediate-border; 
+}
+
+.badge-advanced { 
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+         bg-level-advanced-light text-level-advanced-text border border-level-advanced-border; 
+}
+
+  /* Input */
+  .input {
+    @apply w-full bg-bg-base border border-border-base rounded-lg px-3 py-2
+           text-text-primary placeholder:text-text-muted
+           focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent
+           transition-all duration-200;
+  }
+
+  /* Typography */
+  .heading-1 { @apply text-4xl font-bold text-text-brand-dark; }
+  .heading-2 { @apply text-2xl font-bold text-text-primary; }
+  .heading-3 { @apply text-lg font-semibold text-text-primary; }
+  .text-caption { @apply text-sm text-text-secondary; }
+
+  /* Utility */
+  .skeleton { @apply bg-bg-muted animate-pulse rounded-lg; }
+  .divider { @apply border-t border-border-base my-6; }
+}
