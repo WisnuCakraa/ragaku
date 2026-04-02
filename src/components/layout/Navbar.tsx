@@ -4,11 +4,12 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { User } from '@supabase/supabase-js'
 import Button from '../ui/Button'
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false)
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<User | null>(null)
   const supabase = createClient()
   const router = useRouter()
 
@@ -41,9 +42,11 @@ const Navbar = () => {
               <span className="text-2xl font-bold text-brand-primary">ragaku</span>
             </Link>
             <div className="hidden sm:ml-8 sm:flex sm:space-x-8">
-              <Link href="/dashboard" className="border-transparent text-text-secondary hover:text-brand-primary px-1 pt-1 border-b-2 text-sm font-medium transition-colors">
-                Dashboard
-              </Link>
+              {user && (
+                <Link href="/dashboard" className="border-transparent text-text-secondary hover:text-brand-primary px-1 pt-1 border-b-2 text-sm font-medium transition-colors">
+                  Dashboard
+                </Link>
+              )}
             </div>
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">
@@ -86,13 +89,15 @@ const Navbar = () => {
       {isOpen && (
         <div className="sm:hidden bg-bg-base border-b border-border-base animate-in slide-in-from-top duration-200">
           <div className="pt-2 pb-3 space-y-1 px-4">
-            <Link
-              href="/dashboard"
-              className="block px-3 py-2 rounded-md text-base font-medium text-text-secondary hover:text-brand-primary hover:bg-bg-subtle"
-              onClick={() => setIsOpen(false)}
-            >
-              Dashboard
-            </Link>
+            {user && (
+              <Link
+                href="/dashboard"
+                className="block px-3 py-2 rounded-md text-base font-medium text-text-secondary hover:text-brand-primary hover:bg-bg-subtle"
+                onClick={() => setIsOpen(false)}
+              >
+                Dashboard
+              </Link>
+            )}
             {user ? (
               <button
                 onClick={() => {

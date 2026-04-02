@@ -9,15 +9,15 @@ interface LevelBadgeProps {
 
 const LevelBadge: React.FC<LevelBadgeProps> = ({ level, className = '', size = 'md' }) => {
   const styles = {
-    beginner: 'bg-green-100 text-green-700 border-green-200',
-    intermediate: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-    advanced: 'bg-red-100 text-red-700 border-red-200',
+    beginner: 'bg-orange-50 text-orange-700 border-orange-200 shadow-sm shadow-orange-100', // Bronze
+    intermediate: 'bg-slate-50 text-slate-700 border-slate-200 shadow-sm shadow-slate-100', // Silver
+    advanced: 'bg-amber-50 text-amber-700 border-amber-200 shadow-sm shadow-amber-100', // Gold
   }
 
   const labels = {
-    beginner: 'Beginner',
-    intermediate: 'Intermediate',
-    advanced: 'Advanced',
+    beginner: '🥉 Bronze',
+    intermediate: '🥈 Silver',
+    advanced: '🥇 Gold',
   }
 
   const sizeClasses = {

@@ -8,7 +8,10 @@ interface QuizResultProps {
   score: number
   level: QuizLevel
   levelUp: boolean
+  xpEarned: number
+  timeBonus: number
   onRetry: () => void
+  onNextLevel?: () => void
   docId: string
 }
 
@@ -16,7 +19,10 @@ const QuizResult: React.FC<QuizResultProps> = ({
   score,
   level,
   levelUp,
+  xpEarned,
+  timeBonus,
   onRetry,
+  onNextLevel,
   docId,
 }) => {
   const isPassed = score >= 80
@@ -26,6 +32,17 @@ const QuizResult: React.FC<QuizResultProps> = ({
     if (current === 'intermediate') return 'advanced'
     return 'advanced'
   }
+
+  const nextLevel = getNextLevel(level)
+  const totalXP = xpEarned + timeBonus
+
+  const thresholds = {
+    beginner: 500,
+    intermediate: 1200,
+    advanced: 2000
+  }
+
+  const currentThreshold = thresholds[level]
 
   return (
     <div className="w-full max-w-md mx-auto text-center animate-in zoom-in fade-in duration-500">
@@ -46,9 +63,21 @@ const QuizResult: React.FC<QuizResultProps> = ({
         <h2 className="text-2xl font-bold text-text-primary mb-2">
           {isPassed ? 'Luar Biasa!' : 'Terus Semangat!'}
         </h2>
-        <p className="text-text-secondary">
-          Kamu menyelesaikan kuis level <LevelBadge level={level} />
-        </p>
+        
+        <div className="flex flex-col items-center gap-1">
+          <div className="flex items-center justify-center gap-2 text-text-secondary text-sm">
+            <span>Level:</span>
+            <LevelBadge level={level} />
+          </div>
+          <div className="mt-4 flex flex-col items-center">
+            <span className="text-4xl font-black text-brand-primary">+{totalXP} XP</span>
+            {timeBonus > 0 && (
+              <span className="text-xs font-bold text-orange-500 uppercase tracking-widest animate-pulse">
+                ⚡ Time Bonus +{timeBonus} XP
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="bg-white border border-border-base rounded-2xl p-6 mb-8 shadow-sm">
@@ -56,28 +85,44 @@ const QuizResult: React.FC<QuizResultProps> = ({
           <div className="space-y-4">
             {levelUp ? (
               <div className="animate-in slide-in-from-top duration-700">
-                <p className="text-sm font-medium text-text-secondary mb-1 uppercase tracking-wider">Level Unlocked!</p>
-                <div className="flex items-center justify-center gap-2">
-                  <LevelBadge level={level} />
-                  <span className="text-text-muted">→</span>
-                  <LevelBadge level={getNextLevel(level)} />
+                <p className="text-xs font-bold text-brand-primary mb-3 uppercase tracking-widest">Level Up Unlocked!</p>
+                <div className="flex items-center justify-center gap-4 bg-bg-subtle p-4 rounded-xl">
+                  <div className="text-center">
+                    <LevelBadge level={level} />
+                    <p className="text-[10px] mt-1 text-text-muted uppercase">Selesai</p>
+                  </div>
+                  <span className="text-2xl text-brand-primary animate-pulse">➜</span>
+                  <div className="text-center">
+                    <LevelBadge level={nextLevel} />
+                    <p className="text-[10px] mt-1 text-brand-primary font-bold uppercase">Terbuka</p>
+                  </div>
                 </div>
                 <p className="mt-4 text-sm text-text-primary font-medium">
-                  Selamat! Kamu sekarang bisa mencoba kuis level {getNextLevel(level)}.
+                  Selamat! Kamu mencapai ambang batas XP untuk level <span className="capitalize text-brand-primary">{nextLevel}</span>.
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-text-primary font-medium">
-                {level === 'advanced' 
-                  ? 'Kamu sudah menguasai level tertinggi materi ini! 🏆' 
-                  : 'Skor yang bagus! Tingkatkan terus pemahamanmu.'}
-              </p>
+              <div className="space-y-3">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-text-muted">
+                  <span>Progres XP</span>
+                  <span>Menuju {nextLevel}</span>
+                </div>
+                <div className="w-full bg-bg-subtle h-3 rounded-full overflow-hidden border border-border-base">
+                  <div 
+                    className="bg-brand-primary h-full transition-all duration-1000 ease-out"
+                    style={{ width: `${Math.min((totalXP / currentThreshold) * 100, 100)}%` }}
+                  />
+                </div>
+                <p className="text-xs text-text-secondary">
+                  Kumpulkan lebih banyak XP untuk naik ke level <span className="capitalize font-bold">{nextLevel}</span>.
+                </p>
+              </div>
             )}
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-sm text-text-primary">
-              Ups, skor kamu masih di bawah 80%. Yuk, review materi lagi atau coba chat AI untuk bagian yang sulit!
+            <p className="text-sm text-text-primary leading-relaxed">
+              Ups, skor kamu masih di bawah <span className="font-bold text-orange-600">80%</span>. Yuk, review materi lagi atau coba chat AI untuk bagian yang sulit!
             </p>
             <div className="flex gap-2 justify-center">
               <Link href={`/chat/${docId}`}>
@@ -89,11 +134,20 @@ const QuizResult: React.FC<QuizResultProps> = ({
       </div>
 
       <div className="flex flex-col gap-3">
-        <Button onClick={onRetry} variant="secondary" className="w-full">
-          Coba Lagi
-        </Button>
+        {isPassed && level !== 'advanced' && onNextLevel && (
+          <Button onClick={onNextLevel} className="w-full py-4 text-lg font-bold">
+            Lanjut ke Level {nextLevel.charAt(0).toUpperCase() + nextLevel.slice(1)}
+          </Button>
+        )}
+        
+        {!isPassed && (
+          <Button onClick={onRetry} className="w-full py-4 text-lg font-bold">
+            Coba Lagi Level Ini
+          </Button>
+        )}
+
         <Link href="/dashboard" className="w-full">
-          <Button className="w-full">
+          <Button variant="secondary" className="w-full">
             Kembali ke Dashboard
           </Button>
         </Link>

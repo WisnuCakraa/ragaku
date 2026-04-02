@@ -32,10 +32,14 @@ export default function QuizPage({ params }: QuizPageProps) {
     isLoading,
     levelUp,
     error,
+    timeLeft,
+    xpEarned,
+    timeBonus,
     generateQuiz,
     answerQuestion,
     nextQuestion,
     resetQuiz,
+    handleTimeout
   } = useQuiz()
 
   const router = useRouter()
@@ -79,10 +83,25 @@ export default function QuizPage({ params }: QuizPageProps) {
     setView('quiz')
   }
 
-  const handleRetry = () => {
+  const handleNextLevel = async () => {
+    const nextLevel = selectedLevel === 'beginner' ? 'intermediate' : 'advanced'
+    setSelectedLevel(nextLevel)
     resetQuiz()
-    setView('selection')
+    await generateQuiz(docId, nextLevel)
+    setView('quiz')
   }
+
+  const handleRetrySameLevel = async () => {
+    resetQuiz()
+    await generateQuiz(docId, selectedLevel)
+    setView('quiz')
+  }
+
+  useEffect(() => {
+    if (view === 'quiz' && timeLeft === 0 && !isFinished) {
+      handleTimeout(docId, selectedLevel)
+    }
+  }, [timeLeft, view, isFinished, docId, selectedLevel, handleTimeout])
 
   const isLevelLocked = (level: QuizLevel) => {
     if (!progress) return level !== 'beginner'
@@ -158,6 +177,7 @@ export default function QuizPage({ params }: QuizPageProps) {
               <Button 
                 onClick={handleStartQuiz}
                 disabled={isLoading}
+                loading={isLoading}
                 className="px-12 py-7 text-xl font-bold shadow-xl shadow-brand-primary/20"
               >
                 Mulai Kuis Sekarang
@@ -184,14 +204,17 @@ export default function QuizPage({ params }: QuizPageProps) {
                 <div className="text-5xl mb-4">⚠️</div>
                 <h2 className="text-xl font-bold text-red-600 mb-2">Gagal Membuat Kuis</h2>
                 <p className="text-text-secondary mb-8">{error}</p>
-                <Button onClick={handleRetry}>Coba Lagi</Button>
+                <Button onClick={handleRetrySameLevel}>Coba Lagi</Button>
               </div>
             ) : isFinished ? (
               <QuizResult 
                 score={Math.round((score / questions.length) * 100)}
                 level={selectedLevel}
                 levelUp={levelUp}
-                onRetry={handleRetry}
+                xpEarned={xpEarned}
+                timeBonus={timeBonus}
+                onRetry={handleRetrySameLevel}
+                onNextLevel={handleNextLevel}
                 docId={docId}
               />
             ) : questions.length > 0 ? (
@@ -199,6 +222,7 @@ export default function QuizPage({ params }: QuizPageProps) {
                 question={questions[currentIndex]}
                 currentIndex={currentIndex}
                 total={questions.length}
+                timeLeft={timeLeft}
                 onAnswer={answerQuestion}
                 onNext={() => nextQuestion(docId, selectedLevel)}
                 selectedAnswer={selectedAnswer}

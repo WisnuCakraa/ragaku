@@ -4,7 +4,7 @@ import { QuizLevel, UserProgress } from '@/types'
 
 export async function POST(req: NextRequest) {
   try {
-    const { docId, level, score, questions } = await req.json()
+    const { docId, level, score, xpEarned, questions } = await req.json()
 
     if (!docId || level === undefined || score === undefined) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
         user_id: user.id,
         level,
         score,
+        xp_earned: xpEarned || 0,
         questions,
       })
 
@@ -50,17 +51,22 @@ export async function POST(req: NextRequest) {
     }
 
     const today = new Date().toISOString().split('T')[0]
-    let levelUp = false
     const currentMaxLevel: QuizLevel = (progress?.current_level as QuizLevel) || 'beginner'
+    const currentXP = progress?.xp || 0
+    const newXP = currentXP + (xpEarned || 0)
+    
+    let levelUp = false
     let nextLevel: QuizLevel = currentMaxLevel
 
-    // Level up logic: only if scoring 80+ on their current level
-    if (score >= 80) {
-      if (level === 'beginner' && currentMaxLevel === 'beginner') {
-        nextLevel = 'intermediate'
-        levelUp = true
-      } else if (level === 'intermediate' && currentMaxLevel === 'intermediate') {
+    // Level thresholds based on XP
+    if (newXP >= 1200) {
+      if (currentMaxLevel !== 'advanced') {
         nextLevel = 'advanced'
+        levelUp = true
+      }
+    } else if (newXP >= 500) {
+      if (currentMaxLevel === 'beginner') {
+        nextLevel = 'intermediate'
         levelUp = true
       }
     }
@@ -77,6 +83,7 @@ export async function POST(req: NextRequest) {
           current_level: nextLevel,
           total_quiz: 1,
           avg_score: score as number,
+          xp: newXP,
           streak: 1,
           last_activity: today,
         })
@@ -111,6 +118,7 @@ export async function POST(req: NextRequest) {
           current_level: nextLevel,
           total_quiz: newTotal,
           avg_score: newAvg,
+          xp: newXP,
           streak: newStreak,
           last_activity: today,
         })

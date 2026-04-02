@@ -38,6 +38,9 @@ export async function POST(req: NextRequest) {
       try {
         const prompt = buildQuizPrompt(context, level as QuizLevel)
         
+        // console.log('--- START ---')
+        // console.log(prompt)
+        // console.log('--- END ---')
         const completion = await groq.chat.completions.create({
           messages: [{ role: 'user', content: prompt }],
           model: MODEL,

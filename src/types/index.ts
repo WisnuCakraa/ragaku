@@ -41,6 +41,7 @@ export interface UserProgress {
   current_level: QuizLevel
   total_quiz: number
   avg_score: number
+  xp: number
   streak: number
   last_activity: string
 }

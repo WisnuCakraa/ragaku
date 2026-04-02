@@ -8,6 +8,7 @@ interface QuizCardProps {
   question: QuizQuestion
   currentIndex: number
   total: number
+  timeLeft: number
   onAnswer: (answer: string) => void
   onNext: () => void
   selectedAnswer: string | null
@@ -18,30 +19,60 @@ const QuizCard: React.FC<QuizCardProps> = ({
   question,
   currentIndex,
   total,
+  timeLeft,
   onAnswer,
   onNext,
   selectedAnswer,
   isAnswered,
 }) => {
   const progress = ((currentIndex + 1) / total) * 100
+  const minutes = Math.floor(timeLeft / 60)
+  const seconds = timeLeft % 60
+  
+  const isBonusActive = timeLeft >= 90
 
   return (
     <div className="w-full max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
-            Soal {currentIndex + 1} dari {total}
-          </span>
-          <span className="text-xs font-bold text-brand-primary">
-            {Math.round(progress)}%
-          </span>
+      {/* Progress & Timer */}
+      <div className="mb-8 grid grid-cols-2 gap-4">
+        <div className="bg-white border border-border-base rounded-xl p-3 shadow-sm">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Progres</span>
+            <span className="text-[10px] font-bold text-brand-primary">{Math.round(progress)}%</span>
+          </div>
+          <div className="h-1.5 w-full bg-bg-subtle rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-brand-primary transition-all duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
         </div>
-        <div className="h-2 w-full bg-bg-subtle rounded-full overflow-hidden">
-          <div 
-            className="h-full bg-brand-primary transition-all duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          ></div>
+
+        <div className={`rounded-xl p-3 shadow-sm border transition-colors duration-500 ${
+          isBonusActive 
+            ? 'bg-amber-50 border-amber-200 shadow-amber-100' 
+            : 'bg-white border-border-base'
+        }`}>
+          <div className="flex justify-between items-center mb-1">
+            <span className={`text-[10px] font-bold uppercase tracking-wider ${
+              isBonusActive ? 'text-amber-700' : 'text-text-muted'
+            }`}>
+              {isBonusActive ? '⚡ Time Bonus Active' : 'Sisa Waktu'}
+            </span>
+            <span className={`text-[10px] font-bold ${
+              isBonusActive ? 'text-amber-700' : 'text-brand-primary'
+            }`}>
+              {minutes}:{seconds.toString().padStart(2, '0')}
+            </span>
+          </div>
+          <div className="h-1.5 w-full bg-black/5 rounded-full overflow-hidden">
+            <div 
+              className={`h-full transition-all duration-1000 linear ${
+                isBonusActive ? 'bg-amber-500' : 'bg-brand-primary'
+              }`}
+              style={{ width: `${(timeLeft / 120) * 100}%` }}
+            ></div>
+          </div>
         </div>
       </div>
 
