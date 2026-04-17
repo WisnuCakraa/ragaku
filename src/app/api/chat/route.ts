@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { groq, MODEL } from '@/lib/groq'
+import { generateChatCompletion } from '@/lib/ai'
 import { retrieveRelevantChunks } from '@/lib/rag/retriever'
 import { buildChatSystemPrompt, buildChatUserPrompt } from '@/lib/prompts/chat'
 
@@ -19,18 +19,12 @@ export async function POST(req: NextRequest) {
     // 2. Build Messages for Groq
     const messages = [
       { role: 'system' as const, content: buildChatSystemPrompt() },
-      ...history.map((h: any) => ({ role: h.role as 'user' | 'assistant', content: h.content })),
+      ...history.map((h: { role: string; content: string }) => ({ role: h.role as 'user' | 'assistant', content: h.content })),
       { role: 'user' as const, content: buildChatUserPrompt(context, question) }
     ]
 
-    // 3. Call Groq
-    const completion = await groq.chat.completions.create({
-      messages,
-      model: MODEL,
-      temperature: 0.3,
-    })
-
-    const answer = completion.choices[0].message.content
+    // 3. Call AI
+    const answer = await generateChatCompletion(messages)
 
     return NextResponse.json({ 
       answer, 

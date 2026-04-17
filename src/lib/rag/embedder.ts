@@ -1,4 +1,4 @@
-import { generateEmbedding } from '../huggingface'
+import { generateEmbedding } from './embeddings'
 
 /**
  * Generates embeddings for an array of text chunks.

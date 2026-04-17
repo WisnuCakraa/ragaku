@@ -13,7 +13,7 @@ create table document_chunks (
   id uuid default gen_random_uuid() primary key,
   doc_id uuid references documents(id) on delete cascade,
   content text not null,
-  embedding vector(384),
+  embedding vector(1024),
   page_number int default 1
 );
 
@@ -58,7 +58,7 @@ create policy "own progress" on user_progress for all using (auth.uid() = user_i
 
 -- pgvector similarity search function
 create or replace function match_documents(
-  query_embedding vector(384),
+  query_embedding vector(1024), 
   match_doc_id uuid,
   match_count int default 5
 )
@@ -71,3 +71,13 @@ language sql stable as $$
   order by embedding <=> query_embedding
   limit match_count;
 $$;
+
+-- Permissions
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on all tables in schema public to anon, authenticated, service_role;
+grant all privileges on all functions in schema public to anon, authenticated, service_role;
+grant all privileges on all sequences in schema public to anon, authenticated, service_role;
+
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;

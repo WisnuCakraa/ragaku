@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { groq, MODEL } from '@/lib/groq'
+import { generateChatCompletion } from '@/lib/ai'
 import { createAdminClient } from '@/lib/supabase/server'
 import { buildQuizPrompt } from '@/lib/prompts/quiz'
 import { QuizLevel } from '@/types'
@@ -41,15 +41,11 @@ export async function POST(req: NextRequest) {
         // console.log('--- START ---')
         // console.log(prompt)
         // console.log('--- END ---')
-        const completion = await groq.chat.completions.create({
-          messages: [{ role: 'user', content: prompt }],
-          model: MODEL,
-          temperature: 0.7,
-          response_format: { type: 'json_object' }
-        })
-
-        const content = completion.choices[0].message.content || '{}'
-        const parsed = JSON.parse(content)
+        const content = await generateChatCompletion(
+          [{ role: 'user', content: prompt }],
+          { temperature: 0.7, jsonMode: true }
+        )
+        const parsed = JSON.parse(content || '{}')
         
         if (parsed.questions && Array.isArray(parsed.questions)) {
           questions = parsed.questions

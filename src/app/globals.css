@@ -157,8 +157,48 @@
   --color-game-silver: #9CA3AF;
   --color-game-bronze: #EA580C;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui;
   --font-mono: "JetBrains Mono", ui-monospace;
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui;
+
+  /* 🌿 SANCTUARY SURFACE SYSTEM */
+  --color-surface: #eff9f4;
+  --color-surface-container-low: #e8f3ee;
+  --color-surface-container: #dfebe5;
+  --color-surface-container-high: #d8e5df;
+  --color-surface-container-highest: #d1e0da;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-variant: #c8ddd6;
+  --color-on-surface: #27312e;
+  --color-on-surface-variant: #3d4f49;
+  --color-outline-variant: #b0c4bd;
+
+  /* 🌱 SANCTUARY PRIMARY (Emerald) */
+  --color-primary: #006a34;
+  --color-primary-container: #86fea7;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #00210e;
+  --color-primary-fixed: #86fea7;
+  --color-primary-fixed-dim: #5ae185;
+
+  /* 🌺 SANCTUARY SECONDARY (Coral) */
+  --color-secondary: #506351;
+  --color-secondary-container: #d2ebd2;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #0e1f10;
+
+  /* 🩵 SANCTUARY TERTIARY (Baby Blue) */
+  --color-tertiary: #3a656f;
+  --color-tertiary-container: #bde9f5;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #001f25;
+  --color-tertiary-fixed: #bde9f5;
+
+  /* 🔴 SANCTUARY ERROR */
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #410002;
 
   --radius-sm: 6px;
   --radius-md: 8px;

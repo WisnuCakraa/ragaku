@@ -1,5 +1,5 @@
 import { createClient } from '../supabase/server'
-import { generateEmbedding } from '../huggingface'
+import { generateQueryEmbedding } from './embeddings'
 import { DocumentChunk } from '@/types'
 
 /**
@@ -11,7 +11,7 @@ export async function retrieveRelevantChunks(
   topK = 5
 ): Promise<DocumentChunk[]> {
   const supabase = await createClient()
-  const queryEmbedding = await generateEmbedding(query)
+  const queryEmbedding = await generateQueryEmbedding(query)
 
   const { data, error } = await supabase.rpc('match_documents', {
     query_embedding: queryEmbedding,

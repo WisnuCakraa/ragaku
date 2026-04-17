@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import { ToastProvider } from "@/components/ui/Toast";
 
-const inter = Inter({ subsets: ["latin"] });
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+});
 
 export const metadata: Metadata = {
-  title: "ragaku — Belajar Lebih Cerdas dengan AI",
-  description: "Platform belajar adaptif berbasis RAG untuk mahasiswa.",
+  title: "ragaku — Learn Smarter with AI",
+  description: "RAG-based adaptive learning platform for students.",
 };
 
 export default function RootLayout({
@@ -17,15 +21,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className={`${inter.className} bg-bg-subtle text-text-primary min-h-screen flex flex-col`}>
+    <html lang="en">
+      <body className={`${plusJakartaSans.variable} font-jakarta bg-surface text-on-surface min-h-screen flex flex-col`}>
         <ToastProvider>
           <Navbar />
           <main className="grow">
             {children}
           </main>
-          <footer className="bg-white border-t border-border-base py-8 text-center text-text-secondary text-sm">
-            <p>© {new Date().getFullYear()} ragaku. Dibuat untuk skripsi.</p>
+          <footer className="py-8 text-center text-sm" style={{ backgroundColor: 'var(--color-surface-container-low)', color: 'var(--color-on-surface-variant)' }}>
+            <p>© {new Date().getFullYear()} ragaku. Built for a thesis project.</p>
           </footer>
         </ToastProvider>
       </body>
