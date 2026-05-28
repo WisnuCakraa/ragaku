@@ -1,17 +1,15 @@
 import { GoogleGenAI } from '@google/genai'
 
-const client = new GoogleGenAI({ 
+const client = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY!,
 })
 
 // Urutan: kualitas tertinggi yang tersedia & quota cukup duluan
 const MODEL_PRIORITY = [
-  'gemini-3.1-flash-lite-preview',
+  'gemini-2.5-flash-lite-preview-06-17',
   'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash-latest',
-  'gemini-3-flash-preview',
+  'gemini-2.0-flash-lite',
 ];
 
 interface ChatMessage {
@@ -24,7 +22,7 @@ interface ChatMessage {
  * with automatic model cascading for High Availability.
  */
 export async function generateChatCompletion(
-  messages: ChatMessage[], 
+  messages: ChatMessage[],
   options: { temperature?: number; jsonMode?: boolean } = {}
 ) {
   const systemMessage = messages.find(m => m.role === 'system');
@@ -50,23 +48,23 @@ export async function generateChatCompletion(
           responseMimeType: options.jsonMode ? 'application/json' : 'text/plain',
         },
       });
-      
+
       const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-      
+
       if (!text) throw new Error("Empty response from Gemini");
-      
+
       console.log(`✅ Berhasil menggunakan: ${modelName}`);
       return text; // Jika berhasil, langsung kembalikan teks dan keluar dari loop
 
     } catch (error: any) {
       const errorMessage = error.message || String(error);
       console.warn(`⚠️ Gagal pada ${modelName}: ${errorMessage.substring(0, 100)}...`);
-      
+
       // Jika error, loop akan 'continue' (otomatis lanjut) mencoba model berikutnya di array
     }
   }
 
   // Jika kode sampai di titik ini, berarti keempat model Google di atas gagal/habis kuota semua
   console.error('❌ Semua model Gemini kehabisan kuota atau mengalami error.');
-  throw new Error("All Google AI models failed or hit quota."); 
+  throw new Error("All Google AI models failed or hit quota.");
 }
