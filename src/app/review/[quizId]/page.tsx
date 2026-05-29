@@ -48,7 +48,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
   return (
     <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
       {/* Navigation */}
-      <Link href="/progress" className="inline-flex items-center gap-2 text-brand-primary hover:text-brand-primary-hover font-semibold mb-6 transition-colors">
+      <Link href="/progress" className="inline-flex items-center gap-2 text-green-primary hover:text-green-pressed font-semibold mb-6 transition-colors">
         <span>←</span> Kembali ke Progress
       </Link>
 
@@ -71,8 +71,8 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
             <h1 className="heading-2 mb-2">{(history as any).documents.title}</h1>
             <p className="text-text-secondary">Hasil Review Pembelajaran</p>
           </div>
-          <div className="bg-bg-subtle p-6 rounded-2xl flex flex-col items-center justify-center min-w-[140px] border border-border-base">
-            <span className="text-4xl font-black text-brand-primary mb-1">{history.score}%</span>
+          <div className="bg-bg-subtle p-6 rounded-2xl flex flex-col items-center justify-center min-w-[140px] border border-border-default">
+            <span className="text-4xl font-black text-green-primary mb-1">{history.score}%</span>
             <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest text-center">
               {correctCount} / {totalQuestions} BENAR
             </span>
@@ -94,7 +94,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
               isCorrect ? 'border-l-success' : 'border-l-danger'
             }`}>
               <div className="flex items-start gap-4 mb-6">
-                <span className="shrink-0 w-8 h-8 rounded-full bg-bg-muted flex items-center justify-center font-bold text-text-secondary text-sm">
+                <span className="shrink-0 w-8 h-8 rounded-full bg-bg-subtle flex items-center justify-center font-bold text-text-secondary text-sm">
                   {idx + 1}
                 </span>
                 <p className="text-lg font-medium text-text-primary leading-relaxed">
@@ -107,7 +107,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
                   const isUserAnswer = q.userAnswer === option
                   const isCorrectAnswer = q.correctAnswer === option
                   
-                  let style = 'bg-bg-subtle border-border-base text-text-secondary grayscale opacity-60'
+                  let style = 'bg-bg-subtle border-border-default text-text-secondary grayscale opacity-60'
                   let icon = null
 
                   if (isCorrectAnswer) {
@@ -131,7 +131,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
               </div>
 
               {/* Explanation Box */}
-              <div className="bg-bg-subtle/80 p-5 rounded-xl border border-border-base">
+              <div className="bg-bg-subtle/80 p-5 rounded-xl border border-border-default">
                 <h4 className="text-[10px] font-black uppercase text-text-muted tracking-widest mb-2 flex items-center gap-2">
                   <span>💡</span> Penjelasan AI
                 </h4>

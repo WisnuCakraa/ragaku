@@ -1,0 +1,205 @@
+# AGENTS.md — Ragaku Agent Instructions
+
+This file is the authoritative instruction set for any AI agent (Antigravity, Copilot, Cursor, Claude, Gemini, or any other AI assistant) working on this codebase.
+
+**Read this file fully before making any code changes.**
+
+---
+
+## 0. First Action: Always Read DESIGN.md
+
+Before touching any UI file — including `.tsx`, `.css`, or `.md` — you **must** read `DESIGN.md` in the root of this repository. It is the single source of truth for every visual and structural decision in Ragaku.
+
+```
+DESIGN.md — defines: colors, typography, spacing, shadows, borders, motion, icons, components
+```
+
+Do not proceed with any UI task until you have verified your plan against DESIGN.md. If your planned output would violate any rule in DESIGN.md, do not proceed — ask the user for clarification instead.
+
+---
+
+## 1. Project overview
+
+| Property | Value |
+|---|---|
+| **Product** | Ragaku — a RAG-based adaptive PDF learning platform |
+| **Framework** | Next.js (App Router, Turbopack) |
+| **Styling** | Tailwind CSS v4 (`@theme` in `globals.css`) |
+| **Language** | TypeScript (strict) |
+| **Icons** | Lucide React only |
+| **Theme** | `next-themes` — dark/light via `class="dark"` on `<html>` |
+| **Auth** | Supabase Auth (client via `@/lib/supabase/client`) |
+| **Package manager** | Yarn |
+
+---
+
+## 2. Mandatory reading order for UI tasks
+
+When assigned any task that involves UI or styling, read these files **in order** before writing any code:
+
+1. `DESIGN.md` — visual language rules (colors, fonts, spacing, motion, components)
+2. `src/app/globals.css` — actual CSS variable definitions for all design tokens
+3. The specific file you are editing — understand what is already there
+
+Do not skip step 1 or 2. These files tell you what you are allowed to write.
+
+---
+
+## 3. Design token rules (summary — full rules in DESIGN.md)
+
+These are the most commonly violated rules. Check against all of them before every edit:
+
+### Colors
+- Use only tokens from `globals.css`: `bg-bg-base`, `text-text-primary`, `green-primary`, etc.
+- **Never** use Tailwind built-ins: `bg-green-500`, `text-gray-700`, `text-white`, `bg-black`
+- **Never** use arbitrary hex values: `bg-[#27CF6A]` → use `bg-green-primary`
+- **Never** hardcode `rgba()` colors inline — only in `globals.css` under the correct token
+
+### Fonts
+- Branding / hero: `font-vietnam` (`Be Vietnam Pro`)
+- All UI text: `font-jakarta` (`Plus Jakarta Sans`) or the default `font-sans`
+- **Never** use `font-inter`, `font-geist`, `font-mono` outside of code snippets
+
+### Spacing
+- All spacing must be multiples of 4px
+- Use Tailwind spacing scale: `p-2`, `p-4`, `p-6`, `p-8`, `gap-4`, etc.
+- **Never** use arbitrary spacing: `px-[11px]`, `mt-[22px]`, `gap-[7px]`
+
+### Shadows
+- Light mode: green-tinted shadow scale from DESIGN.md §4
+- Dark mode: dark-tinted scale from DESIGN.md §4
+- **Never** use grey shadows (`shadow-gray-*`) or colored glows
+
+### Border radius
+- Use the scale defined in DESIGN.md §5 (`rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl`, `rounded-full`)
+- AI Explanation cards: special rule — `border-radius: 0 8px 8px 0` (left side flat)
+
+### Icons
+- Import from `lucide-react` only
+- Default sizes: `size={16}` (small), `size={20}` (standard), `size={24}` (prominent)
+- Color: always inherited from parent text token — never hardcode icon color
+
+---
+
+## 4. File structure conventions
+
+```
+src/
+├── app/
+│   ├── globals.css          ← Design token source of truth (CSS variables)
+│   ├── layout.tsx           ← ThemeProvider + font loading + metadata
+│   └── page.tsx             ← Landing page (client component)
+├── components/
+│   ├── layout/
+│   │   └── Navbar.tsx       ← Site-wide navigation (client, uses useTheme)
+│   └── providers/
+│       └── ThemeProvider.tsx← next-themes wrapper (always 'use client')
+└── hooks/
+    └── useReveal.ts         ← IntersectionObserver scroll reveal hook
+```
+
+**When creating new files:**
+- Custom hooks → `src/hooks/use{Name}.ts`
+- Reusable UI components → `src/components/ui/{Name}.tsx`
+- Page-specific components → co-locate in `src/app/{page}/` or extract to `src/components/`
+- Never put business logic inside `page.tsx` directly — extract to hooks or utility files
+
+---
+
+## 5. Component authoring rules
+
+### Client vs Server components
+- Add `'use client'` only when the component uses: `useState`, `useEffect`, browser APIs, event handlers, `useTheme`, Supabase client
+- Do NOT add `'use client'` to purely presentational components that receive all data as props
+- Custom hooks must have `'use client'` as the first line
+
+### Hydration
+- Any component that reads `resolvedTheme` from `next-themes` **must** guard with a `mounted` state:
+  ```tsx
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  if (!mounted) return <div className="w-5 h-5" /> // placeholder same size
+  ```
+- Never use `suppressHydrationWarning` on a wrapper that changes its children structure between server and client
+
+### Theme toggle pattern (canonical)
+```tsx
+// Always use this exact pattern in Navbar or any theme toggle:
+const [mounted, setMounted] = useState(false)
+const { resolvedTheme, setTheme } = useTheme()
+// eslint-disable-next-line react-hooks/set-state-in-effect
+useEffect(() => { setMounted(true) }, [])
+
+// In JSX:
+{mounted ? (
+  resolvedTheme === 'dark' ? <Sun size={20} /> : <Moon size={20} />
+) : (
+  <div className="w-5 h-5" />
+)}
+```
+
+---
+
+## 6. Supabase auth pattern
+
+Always use the client helper for client components:
+```tsx
+import { createClient } from '@/lib/supabase/client'
+const supabase = createClient()
+```
+
+For session management inside components, always subscribe to auth state changes — do not rely on a single `getSession()` call:
+```tsx
+useEffect(() => {
+  supabase.auth.getSession().then(({ data: { session } }) => setUser(session?.user ?? null))
+  const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+    setUser(session?.user ?? null)
+  })
+  return () => subscription.unsubscribe()
+}, [supabase.auth])
+```
+
+---
+
+## 7. Specific things you must NOT do
+
+These rules exist because they have caused bugs in this project before:
+
+| ❌ Do not | ✅ Do instead |
+|---|---|
+| Use `bg-gradient-to-*` | Use `bg-linear-to-*` (Tailwind v4 syntax) |
+| Use `rounded-[2rem]` | Use `rounded-4xl` or the closest design token |
+| Use `bg-bg-bg-base` (double prefix) | Use `bg-bg-base` |
+| Use `suppressHydrationWarning` on SVG wrappers | Use `mounted` guard pattern |
+| Call `setMounted(true)` inside `useEffect` without ESLint suppression | Add `// eslint-disable-next-line react-hooks/set-state-in-effect` on the line before |
+| Import hooks from React without listing them | List all used hooks explicitly: `import { useState, useEffect, useRef } from 'react'` |
+| Use emoji as icons inside Lucide-styled icon containers | Use Lucide icons: `<FileInput />`, `<ChartColumn />`, `<Library />`, `<Book />` |
+| Use Tailwind's built-in color names (green-500, gray-700) | Use only the project's custom tokens |
+
+---
+
+## 8. Before submitting any change
+
+Run through this checklist mentally before finishing any UI task:
+
+- [ ] Did I read `DESIGN.md` before starting?
+- [ ] Are all colors using design tokens (no hex, no Tailwind built-ins)?
+- [ ] Are all fonts using `font-jakarta` or `font-vietnam` only?
+- [ ] Are all spacings multiples of 4px?
+- [ ] Does any component read `resolvedTheme`? If yes, is there a `mounted` guard?
+- [ ] Are all icons from `lucide-react`?
+- [ ] Did I introduce any new arbitrary value (`bg-[...]`, `px-[...]`)? If yes, remove it.
+- [ ] Does the code compile without TypeScript errors?
+- [ ] Are there any hydration mismatches between server and client render?
+
+---
+
+## 9. When in doubt
+
+If you are unsure whether something is allowed by the design system:
+
+1. Check `DESIGN.md` first — it probably answers the question
+2. Check `globals.css` — look for the nearest matching token
+3. If genuinely ambiguous, **ask the user** — do not guess and introduce a new value
+
+The design system is intentional and complete. Gaps are bugs, not freedom.

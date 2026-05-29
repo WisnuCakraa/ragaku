@@ -8,7 +8,7 @@ interface LoadingSpinnerProps {
 
 const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ 
   size = 'md', 
-  color = 'border-brand-primary',
+  color = 'border-green-primary',
   className = ''
 }) => {
   const sizeClasses = {

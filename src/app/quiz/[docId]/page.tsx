@@ -114,7 +114,7 @@ export default function QuizPage({ params }: QuizPageProps) {
   if (!document) {
     return (
       <div className="flex h-[calc(100vh-64px)] items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-primary"></div>
       </div>
     )
   }
@@ -127,7 +127,7 @@ export default function QuizPage({ params }: QuizPageProps) {
           <div className="animate-in fade-in duration-500">
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <Link href={`/chat/${docId}`} className="text-text-muted hover:text-brand-primary transition-colors text-sm font-medium mb-1 inline-block">
+                <Link href={`/chat/${docId}`} className="text-text-muted hover:text-green-primary transition-colors text-sm font-medium mb-1 inline-block">
                   ← Kembali ke Chat
                 </Link>
                 <h1 className="text-3xl font-bold text-text-primary">{document.title}</h1>
@@ -150,8 +150,8 @@ export default function QuizPage({ params }: QuizPageProps) {
                     onClick={() => setSelectedLevel(level)}
                     className={`relative p-6 rounded-2xl border-2 text-left transition-all duration-300 ${
                       active 
-                        ? 'border-brand-primary bg-white shadow-xl shadow-brand-primary/10 ring-4 ring-brand-primary/5' 
-                        : 'border-border-base bg-white/50 hover:bg-white'
+                        ? 'border-green-primary bg-white shadow-xl shadow-brand-primary/10 ring-4 ring-green-primary/5' 
+                        : 'border-border-default bg-white/50 hover:bg-white'
                     } ${locked ? 'opacity-50 cursor-not-allowed grayscale' : ''}`}
                   >
                     <div className="mb-4">
@@ -193,7 +193,7 @@ export default function QuizPage({ params }: QuizPageProps) {
               <div className="text-center py-20 animate-in fade-in duration-500">
                 <div className="relative w-24 h-24 mx-auto mb-8">
                   <div className="absolute inset-0 border-4 border-bg-subtle rounded-full"></div>
-                  <div className="absolute inset-0 border-4 border-brand-primary border-t-transparent rounded-full animate-spin"></div>
+                  <div className="absolute inset-0 border-4 border-green-primary border-t-transparent rounded-full animate-spin"></div>
                   <div className="absolute inset-0 flex items-center justify-center text-2xl">🧠</div>
                 </div>
                 <h2 className="text-2xl font-bold text-text-primary mb-2">AI Sedang Meramu Soal...</h2>

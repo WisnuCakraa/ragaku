@@ -104,7 +104,7 @@ export default async function ProgressPage() {
               {chartData.map((d, i) => (
                 <div key={i} className="flex items-center gap-4">
                   <div className="w-12 text-xs text-text-muted font-medium">{d.date}</div>
-                  <div className="flex-1 h-8 bg-bg-muted rounded-md overflow-hidden relative">
+                  <div className="flex-1 h-8 bg-bg-subtle rounded-md overflow-hidden relative">
                     <div 
                       className={`h-full transition-all duration-1000 ease-out ${
                         d.score >= 80 ? 'bg-success' : d.score >= 60 ? 'bg-warning' : 'bg-danger'
@@ -122,19 +122,19 @@ export default async function ProgressPage() {
         </Card>
 
         {/* Level Legend/Tips */}
-        <Card className="p-6 md:p-8 bg-brand-primary-light/30 border-none">
+        <Card className="p-6 md:p-8 bg-green-ghost/30 border-none">
           <h3 className="heading-3 mb-4">Tips Belajar 💡</h3>
           <ul className="space-y-4 text-sm text-text-secondary">
             <li className="flex gap-3">
-              <span className="text-brand-primary font-bold">1.</span>
+              <span className="text-green-primary font-bold">1.</span>
               Capai skor &ge;80% 3x berturut-turut untuk naik level ke materi yang lebih sulit.
             </li>
             <li className="flex gap-3">
-              <span className="text-brand-primary font-bold">2.</span>
+              <span className="text-green-primary font-bold">2.</span>
               Gunakan fitur Review untuk melihat kesalahanmu dan penjelasan AI.
             </li>
             <li className="flex gap-3">
-              <span className="text-brand-primary font-bold">3.</span>
+              <span className="text-green-primary font-bold">3.</span>
               Tanyakan bagian yang sulit ke Chat AI sebelum mengambil kuis level berikutnya.
             </li>
           </ul>
@@ -161,11 +161,11 @@ export default async function ProgressPage() {
                 <div className="space-y-3">
                   <div className="flex justify-between text-xs">
                     <span className="text-text-secondary">Rata-rata Skor</span>
-                    <span className="font-bold text-brand-primary">{Math.round(p.avg_score)}%</span>
+                    <span className="font-bold text-green-primary">{Math.round(p.avg_score)}%</span>
                   </div>
-                  <div className="h-2 w-full bg-bg-muted rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-bg-subtle rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-brand-primary rounded-full"
+                      className="h-full bg-green-primary rounded-full"
                       style={{ width: `${p.avg_score}%` }}
                     />
                   </div>
@@ -188,9 +188,9 @@ export default async function ProgressPage() {
             <p className="text-text-secondary">Belum ada kuis yang diselesaikan. Yuk mulai belajar! 🎯</p>
           </Card>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-border-base bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-border-default bg-white shadow-sm">
             <table className="w-full text-sm text-left">
-              <thead className="bg-bg-subtle text-text-muted font-bold tracking-wider uppercase text-[10px] border-b border-border-base">
+              <thead className="bg-bg-subtle text-text-muted font-bold tracking-wider uppercase text-[10px] border-b border-border-default">
                 <tr>
                   <th className="px-6 py-4">Dokumen</th>
                   <th className="px-6 py-4">Level</th>
@@ -226,7 +226,7 @@ export default async function ProgressPage() {
                     </td>
                     <td className="px-6 py-4">
                       <Link href={`/review/${h.id}`}>
-                        <Button variant="ghost" size="sm" className="text-brand-primary h-8 px-3">
+                        <Button variant="ghost" size="sm" className="text-green-primary h-8 px-3">
                           Review
                         </Button>
                       </Link>

@@ -46,7 +46,7 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, progress }) => {
       <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity z-10">
         <button 
           onClick={handleDelete}
-          className="p-1.5 text-text-muted hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors bg-white shadow-sm border border-border-base"
+          className="p-1.5 text-text-muted hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors bg-white shadow-sm border border-border-default"
           title="Hapus Dokumen"
         >
           🗑️
@@ -69,11 +69,11 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, progress }) => {
       <div className="mb-6">
         <div className="flex justify-between text-xs mb-1">
           <span className="text-text-secondary font-medium">Progress Belajar</span>
-          <span className="text-brand-primary font-bold">{Math.round(avgScore)}%</span>
+          <span className="text-green-primary font-bold">{Math.round(avgScore)}%</span>
         </div>
-        <div className="w-full bg-bg-muted h-2 rounded-full overflow-hidden">
+        <div className="w-full bg-bg-subtle h-2 rounded-full overflow-hidden">
           <div 
-            className="bg-brand-primary h-full transition-all duration-500 ease-out"
+            className="bg-green-primary h-full transition-all duration-500 ease-out"
             style={{ width: `${avgScore}%` }}
           />
         </div>
@@ -81,7 +81,7 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, progress }) => {
 
       <div className="grid grid-cols-2 gap-3">
         <Link href={`/chat/${document.id}`} className="w-full">
-          <button className="w-full py-2 bg-brand-primary-light text-brand-primary hover:bg-brand-primary hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+          <button className="w-full py-2 bg-green-ghost text-green-primary hover:bg-green-primary hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-2">
             <span>💬</span> Chat
           </button>
         </Link>

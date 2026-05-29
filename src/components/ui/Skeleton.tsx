@@ -6,7 +6,7 @@ interface SkeletonProps {
 
 const Skeleton: React.FC<SkeletonProps> = ({ className = '' }) => {
   return (
-    <div className={`animate-pulse bg-bg-muted rounded-md ${className}`} />
+    <div className={`animate-pulse bg-bg-subtle rounded-md ${className}`} />
   )
 }
 

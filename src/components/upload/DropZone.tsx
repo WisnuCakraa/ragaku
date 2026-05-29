@@ -65,8 +65,8 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
       onClick={handleClick}
       className={`
         relative border-2 border-dashed rounded-2xl p-12 text-center transition-all cursor-pointer
-        ${isDragOver ? 'border-brand-primary bg-blue-50 scale-[1.01]' : 'border-border-strong bg-white hover:bg-bg-subtle'}
-        ${disabled ? 'opacity-50 cursor-not-allowed border-border-base' : ''}
+        ${isDragOver ? 'border-green-primary bg-blue-50 scale-[1.01]' : 'border-border-strong bg-white hover:bg-bg-subtle'}
+        ${disabled ? 'opacity-50 cursor-not-allowed border-border-default' : ''}
       `}
     >
       <input
@@ -88,8 +88,8 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
       </div>
       
       {isDragOver && (
-        <div className="absolute inset-0 bg-brand-primary/10 rounded-2xl flex items-center justify-center">
-          <p className="text-brand-primary font-bold text-lg">Lepaskan file sekarang</p>
+        <div className="absolute inset-0 bg-green-primary/10 rounded-2xl flex items-center justify-center">
+          <p className="text-green-primary font-bold text-lg">Lepaskan file sekarang</p>
         </div>
       )}
     </div>

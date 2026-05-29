@@ -1,213 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* 🎨 PRIMITIVE TOKENS */
-  --color-blue-50: #EBF3FB;
-  --color-blue-100: #D6E8F7;
-  --color-blue-200: #ADD1EF;
-  --color-blue-300: #85BAE7;
-  --color-blue-400: #5CA3DF;
-  --color-blue-500: #2E75B6;
-  --color-blue-600: #245E92;
-  --color-blue-700: #1B476D;
-  --color-blue-800: #122F49;
-  --color-blue-900: #1F3864;
-  --color-blue-950: #0D1F37;
-
-  --color-navy-50: #E8EBF0;
-  --color-navy-100: #D1D7E1;
-  --color-navy-200: #A3AFBF;
-  --color-navy-300: #7588A1;
-  --color-navy-400: #476083;
-  --color-navy-500: #1F3864;
-  --color-navy-600: #192D50;
-  --color-navy-700: #13223C;
-  --color-navy-800: #0C1628;
-  --color-navy-900: #060B14;
-  --color-navy-950: #03060A;
-
-  --color-green-50: #ECFDF5;
-  --color-green-100: #D1FAE5;
-  --color-green-200: #A7F3D0;
-  --color-green-300: #6EE7B7;
-  --color-green-400: #34D399;
-  --color-green-500: #10B981;
-  --color-green-600: #059669;
-  --color-green-700: #047857;
-  --color-green-800: #065F46;
-  --color-green-900: #064E3B;
-  --color-green-950: #022C22;
-
-  --color-yellow-50: #FFFBEB;
-  --color-yellow-100: #FEF3C7;
-  --color-yellow-200: #FDE68A;
-  --color-yellow-300: #FCD34D;
-  --color-yellow-400: #FBBF24;
-  --color-yellow-500: #F59E0B;
-  --color-yellow-600: #D97706;
-  --color-yellow-700: #B45309;
-  --color-yellow-800: #92400E;
-  --color-yellow-900: #78350F;
-  --color-yellow-950: #451A03;
-
-  --color-red-50: #FEF2F2;
-  --color-red-100: #FEE2E2;
-  --color-red-200: #FECACA;
-  --color-red-300: #FCA5A5;
-  --color-red-400: #F87171;
-  --color-red-500: #EF4444;
-  --color-red-600: #DC2626;
-  --color-red-700: #B91C1C;
-  --color-red-800: #991B1B;
-  --color-red-900: #7F1D1D;
-  --color-red-950: #450A0A;
-
-  --color-gray-0: #FFFFFF;
-  --color-gray-50: #F9FAFB;
-  --color-gray-100: #F3F4F6;
-  --color-gray-200: #E5E7EB;
-  --color-gray-300: #D1D5DB;
-  --color-gray-400: #9CA3AF;
-  --color-gray-500: #6B7280;
-  --color-gray-600: #4B5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1F2937;
-  --color-gray-900: #111827;
-  --color-gray-950: #030712;
-
-  --color-orange-50: #FFF7ED;
-  --color-orange-100: #FFEDD5;
-  --color-orange-200: #FED7AA;
-  --color-orange-300: #FDBA74;
-  --color-orange-400: #FB923C;
-  --color-orange-500: #F97316;
-  --color-orange-600: #EA580C;
-  --color-orange-700: #C2410C;
-  --color-orange-800: #9A3412;
-  --color-orange-900: #7C2D12;
-  --color-orange-950: #431407;
-
-  /* 🧩 SEMANTIC TOKENS */
-  --color-brand-primary: #2E75B6;
-  --color-brand-primary-hover: #245E92;
-  --color-brand-primary-light: #EBF3FB;
-  --color-brand-dark: #1F3864;
-  --color-brand-dark-hover: #192D50;
-
-  --color-bg-base: #FFFFFF;
-  --color-bg-subtle: #F9FAFB;
-  --color-bg-muted: #F3F4F6;
-  --color-bg-inverse: #111827;
-  --color-bg-brand-subtle: #EBF3FB;
-
-  --color-text-primary: #111827;
-  --color-text-secondary: #4B5563;
-  --color-text-muted: #9CA3AF;
-  --color-text-inverse: #FFFFFF;
-  --color-text-brand: #2E75B6;
-  --color-text-brand-dark: #1F3864;
-
-  --color-border-base: #E5E7EB;
-  --color-border-subtle: #F3F4F6;
-  --color-border-strong: #D1D5DB;
-  --color-border-brand: #2E75B6;
-  --color-border-brand-light: #ADD1EF;
-
-  --color-success: #10B981;
-  --color-success-light: #ECFDF5;
-  --color-success-medium: #A7F3D0;
-  --color-success-dark: #047857;
-  --color-success-border: #6EE7B7;
-
-  --color-warning: #F59E0B;
-  --color-warning-light: #FFFBEB;
-  --color-warning-medium: #FDE68A;
-  --color-warning-dark: #B45309;
-  --color-warning-border: #FCD34D;
-
-  --color-danger: #EF4444;
-  --color-danger-light: #FEF2F2;
-  --color-danger-medium: #FECACA;
-  --color-danger-dark: #B91C1C;
-  --color-danger-border: #FCA5A5;
-
-  --color-info: #2E75B6;
-  --color-info-light: #EBF3FB;
-  --color-info-medium: #ADD1EF;
-  --color-info-dark: #1B476D;
-  --color-info-border: #85BAE7;
-
-  --color-level-beginner: #10B981;
-  --color-level-beginner-light: #ECFDF5;
-  --color-level-beginner-border: #6EE7B7;
-  --color-level-beginner-text: #047857;
-  --color-level-intermediate: #F59E0B;
-  --color-level-intermediate-light: #FFFBEB;
-  --color-level-intermediate-border: #FCD34D;
-  --color-level-intermediate-text: #B45309;
-  --color-level-advanced: #EF4444;
-  --color-level-advanced-light: #FEF2F2;
-  --color-level-advanced-border: #FCA5A5;
-  --color-level-advanced-text: #B91C1C;
-
-  --color-game-streak: #F97316;
-  --color-game-streak-light: #FFF7ED;
-  --color-game-badge: #2E75B6;
-  --color-game-gold: #F59E0B;
-  --color-game-silver: #9CA3AF;
-  --color-game-bronze: #EA580C;
-
+  /* Fonts */
   --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui;
   --font-mono: "JetBrains Mono", ui-monospace;
   --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui;
+  --font-vietnam: "Be Vietnam Pro", ui-sans-serif, system-ui;
 
-  /* 🌿 SANCTUARY SURFACE SYSTEM */
-  --color-surface: #eff9f4;
-  --color-surface-container-low: #e8f3ee;
-  --color-surface-container: #dfebe5;
-  --color-surface-container-high: #d8e5df;
-  --color-surface-container-highest: #d1e0da;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-variant: #c8ddd6;
-  --color-on-surface: #27312e;
-  --color-on-surface-variant: #3d4f49;
-  --color-outline-variant: #b0c4bd;
+  /* Backgrounds */
+  --color-bg-base: #F4F7F5;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-tint: #EAF5EF;
+  --color-bg-brand-soft: #D4F0DF;
+  --color-bg-elevated: #FFFFFF;
+  /* Light mode fallback for elevated if needed */
+  --color-bg-overlay: #FFFFFF;
+  /* Light mode fallback */
+  --color-bg-subtle: #F4F7F5;
+  /* Light mode fallback */
 
-  /* 🌱 SANCTUARY PRIMARY (Emerald) */
-  --color-primary: #006a34;
-  --color-primary-container: #86fea7;
-  --color-on-primary: #ffffff;
-  --color-on-primary-container: #00210e;
-  --color-primary-fixed: #86fea7;
-  --color-primary-fixed-dim: #5ae185;
+  /* Green — brand */
+  --color-green-primary: #1E9E52;
+  --color-green-hover: #27BF62;
+  --color-green-pressed: #186E3A;
+  --color-green-ghost: #EAF5EF;
+  --color-green-muted: #EAF5EF;
+  /* Light mode equivalent for sidebar active */
+  --color-green-soft: #EAF5EF;
 
-  /* 🌺 SANCTUARY SECONDARY (Coral) */
-  --color-secondary: #506351;
-  --color-secondary-container: #d2ebd2;
-  --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #0e1f10;
+  /* Text */
+  --color-text-primary: #0F2A1A;
+  --color-text-secondary: #4A7A5A;
+  --color-text-muted: #8AB89A;
+  --color-text-accent: #1E9E52;
 
-  /* 🩵 SANCTUARY TERTIARY (Baby Blue) */
-  --color-tertiary: #3a656f;
-  --color-tertiary-container: #bde9f5;
-  --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #001f25;
-  --color-tertiary-fixed: #bde9f5;
+  /* Border */
+  --color-border-subtle: #E0EDE5;
+  --color-border-default: #C0D8C8;
+  --color-border-strong: #A0C0A8;
+  --color-border-brand: #1E9E52;
 
-  /* 🔴 SANCTUARY ERROR */
-  --color-error: #ba1a1a;
-  --color-error-container: #ffdad6;
-  --color-on-error: #ffffff;
-  --color-on-error-container: #410002;
+  /* Status — success */
+  --color-success-bg: #E8F8EE;
+  --color-success-border: #A0D8B8;
+  --color-success-text: #186E3A;
 
+  /* Status — danger */
+  --color-danger-bg: #FEF0F0;
+  --color-danger-border: #F0C0C0;
+  --color-danger-text: #A32D2D;
+
+  /* Status — warning */
+  --color-warning-bg: #FEF9E8;
+  --color-warning-border: #F0DFA0;
+  --color-warning-text: #7A5A10;
+
+  /* Status — info */
+  --color-info-bg: #EEF5FE;
+  --color-info-border: #B0D0F5;
+  --color-info-text: #185FA5;
+
+  /* AI Explanation — Indigo */
+  --color-ai-bg: #ECEAFB;
+  --color-ai-border: #C0B8F0;
+  --color-ai-accent: #6858D8;
+  --color-ai-text: #3828A0;
+  --color-ai-text-muted: #5848C0;
+
+  /* Gamification tiers */
+  --color-bronze-bg: #FDF3E8;
+  --color-bronze-border: #F0D0A0;
+  --color-bronze-text: #8A4A10;
+
+  --color-silver-bg: #F2F4F6;
+  --color-silver-border: #C8D0D8;
+  --color-silver-text: #405060;
+
+  --color-gold-bg: #FDF8E8;
+  --color-gold-border: #F0E0A0;
+  --color-gold-text: #806010;
+
+  /* Common UI Utilities */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
-
-  --shadow-brand: 0 4px 14px 0 rgb(46 117 182 / 0.3);
-  --shadow-card: 0 2px 8px 0 rgb(31 56 100 / 0.08);
 }
 
 @layer base {
@@ -217,114 +96,183 @@
 
   .dark {
     color-scheme: dark;
-    --color-brand-primary: #5CA3DF;
-    --color-brand-primary-hover: #2E75B6;
-    --color-brand-primary-light: #122F49;
-    --color-brand-dark: #ADD1EF;
-    --color-brand-dark-hover: #D6E8F7;
-    --color-bg-base: #111827;
-    --color-bg-subtle: #1F2937;
-    --color-bg-muted: #374151;
-    --color-bg-inverse: #FFFFFF;
-    --color-bg-brand-subtle: #122F49;
-    --color-text-primary: #F9FAFB;
-    --color-text-secondary: #D1D5DB;
-    --color-text-muted: #6B7280;
-    --color-text-inverse: #111827;
-    --color-text-brand: #5CA3DF;
-    --color-text-brand-dark: #ADD1EF;
-    --color-border-base: #374151;
-    --color-border-subtle: #1F2937;
-    --color-border-strong: #4B5563;
-    --color-border-brand: #5CA3DF;
-    --color-border-brand-light: #245E92;
+    /* Backgrounds */
+    --color-bg-base: #0D1410;
+    --color-bg-subtle: #111A14;
+    --color-bg-surface: #162019;
+    --color-bg-elevated: #1E2E23;
+    --color-bg-overlay: #253629;
+    --color-bg-tint: #1A281E;
+    /* Approx dark mode tint */
+    --color-bg-brand-soft: #163020;
+
+    /* Green — brand */
+    --color-green-muted: #1B4D2E;
+    --color-green-primary: #27CF6A;
+    --color-green-hover: #2EE576;
+    --color-green-pressed: #22A856;
+    --color-green-soft: #6EE79A;
+    --color-green-ghost: #1B4D2E;
+
+    /* Text */
+    --color-text-primary: #F2F7F4;
+    --color-text-secondary: #A8C4B2;
+    --color-text-muted: #5E8A72;
+    --color-text-accent: #27CF6A;
+
+    /* Border */
+    --color-border-subtle: #1D3325;
+    --color-border-default: #2A4835;
+    --color-border-strong: #3D6B4F;
+    --color-border-brand: #27CF6A;
+
+    /* Status — success */
+    --color-success-bg: #1A3A20;
+    --color-success-border: #2A5830;
+    --color-success-text: #5EDB8A;
+
+    /* Status — danger */
+    --color-danger-bg: #3A1A1A;
+    --color-danger-border: #602020;
+    --color-danger-text: #F07070;
+
+    /* Status — warning */
+    --color-warning-bg: #2E2A14;
+    --color-warning-border: #504820;
+    --color-warning-text: #F0C040;
+
+    /* Status — info */
+    --color-info-bg: #142035;
+    --color-info-border: #204060;
+    --color-info-text: #60A8F0;
+
+    /* AI Explanation — Indigo */
+    --color-ai-bg: #1E1A3A;
+    --color-ai-border: #352868;
+    --color-ai-accent: #7060D0;
+    --color-ai-text: #B8A8FF;
+    --color-ai-text-muted: #8878C8;
+
+    /* Gamification tiers */
+    --color-bronze-bg: #2A1E0E;
+    --color-bronze-border: #503010;
+    --color-bronze-text: #CD7F32;
+
+    --color-silver-bg: #1A2028;
+    --color-silver-border: #304050;
+    --color-silver-text: #A8B8C8;
+
+    --color-gold-bg: #2A2410;
+    --color-gold-border: #504018;
+    --color-gold-text: #E0C050;
   }
 }
 
 @layer components {
-  /* Card */
-  .card { 
-    @apply bg-bg-base border border-border-base rounded-xl shadow-[var(--shadow-card)] p-6; 
-  }
-  .card-subtle { 
-    @apply bg-bg-subtle border border-border-subtle rounded-xl p-6; 
+  .card {
+    @apply bg-bg-base border border-border-default rounded-xl shadow-md p-6;
   }
 
-  /* Button */
+  .card-subtle {
+    @apply bg-bg-subtle border border-border-subtle rounded-xl p-6;
+  }
+
   .btn-primary {
-    @apply bg-brand-primary hover:bg-brand-primary-hover text-text-inverse
-           font-semibold px-4 py-2 rounded-lg transition-colors duration-200
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-green-primary hover:bg-green-pressed text-bg-base font-semibold px-4 py-2 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
   }
+
   .btn-secondary {
-    @apply bg-transparent border border-brand-primary hover:bg-brand-primary-light
-           text-brand-primary font-semibold px-4 py-2 rounded-lg transition-colors duration-200;
+    @apply bg-transparent border border-green-primary hover:bg-green-ghost text-green-primary font-semibold px-4 py-2 rounded-lg transition-colors duration-200;
   }
+
   .btn-ghost {
-    @apply bg-transparent hover:bg-bg-subtle text-text-secondary
-           font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+    @apply bg-transparent hover:bg-bg-subtle text-text-secondary font-medium px-4 py-2 rounded-lg transition-colors duration-200;
   }
+
   .btn-danger {
-    @apply bg-danger hover:bg-danger-dark text-text-inverse
-           font-semibold px-4 py-2 rounded-lg transition-colors duration-200;
+    @apply bg-danger-bg hover:opacity-80 text-danger-text font-semibold px-4 py-2 rounded-lg transition-colors duration-200 border border-danger-border;
   }
-/* Badge base */
-.badge { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; 
-}
 
-/* Badge variants */
-.badge-success { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-         bg-success-light text-success-dark border border-success-border; 
-}
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
 
-.badge-warning { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-         bg-warning-light text-warning-dark border border-warning-border; 
-}
+  .badge-success {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success-text border border-success-border;
+  }
 
-.badge-danger { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-         bg-danger-light text-danger-dark border border-danger-border; 
-}
+  .badge-warning {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning-text border border-warning-border;
+  }
 
-.badge-info { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-         bg-info-light text-info-dark border border-info-border; 
-}
+  .badge-danger {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger-text border border-danger-border;
+  }
 
-/* Level Badge */
-.badge-beginner { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-         bg-level-beginner-light text-level-beginner-text border border-level-beginner-border; 
-}
+  .badge-info {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-info-bg text-info-text border border-info-border;
+  }
 
-.badge-intermediate { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-         bg-level-intermediate-light text-level-intermediate-text border border-level-intermediate-border; 
-}
+  .badge-beginner {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-bronze-bg text-bronze-text border border-bronze-border;
+  }
 
-.badge-advanced { 
-  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-         bg-level-advanced-light text-level-advanced-text border border-level-advanced-border; 
-}
+  .badge-intermediate {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-silver-bg text-silver-text border border-silver-border;
+  }
 
-  /* Input */
+  .badge-advanced {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gold-bg text-gold-text border border-gold-border;
+  }
+
   .input {
-    @apply w-full bg-bg-base border border-border-base rounded-lg px-3 py-2
-           text-text-primary placeholder:text-text-muted
-           focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent
-           transition-all duration-200;
+    @apply w-full bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-green-primary focus:border-transparent transition-all duration-200;
   }
 
-  /* Typography */
-  .heading-1 { @apply text-4xl font-bold text-text-brand-dark; }
-  .heading-2 { @apply text-2xl font-bold text-text-primary; }
-  .heading-3 { @apply text-lg font-semibold text-text-primary; }
-  .text-caption { @apply text-sm text-text-secondary; }
+  .heading-1 {
+    @apply text-4xl font-bold text-text-primary;
+  }
 
-  /* Utility */
-  .skeleton { @apply bg-bg-muted animate-pulse rounded-lg; }
-  .divider { @apply border-t border-border-base my-6; }
+  .heading-2 {
+    @apply text-2xl font-bold text-text-primary;
+  }
+
+  .heading-3 {
+    @apply text-lg font-semibold text-text-primary;
+  }
+
+  .text-caption {
+    @apply text-sm text-text-secondary;
+  }
+
+  .skeleton {
+    @apply bg-bg-subtle border border-border-subtle animate-pulse rounded-lg;
+  }
+
+  .divider {
+    @apply border-t border-border-subtle my-6;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 32px rgba(30, 158, 82, 0.05);
+    /* Updated to new brand color #1E9E52 */
+  }
+
+  .dark .glass-card {
+    background: rgba(22, 32, 25, 0.7);
+    /* Adapted to bg-surface */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+
+  .organic-gradient-primary {
+    background: radial-gradient(circle at 10% 20%, rgba(30, 158, 82, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(39, 207, 106, 0.15) 0%, transparent 40%);
+  }
 }

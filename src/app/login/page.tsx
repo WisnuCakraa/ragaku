@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
@@ -54,8 +55,17 @@ export default function LoginPage() {
     <div className="min-h-[calc(100vh-64px)] bg-bg-subtle flex items-center justify-center p-4">
       <Card className="max-w-md w-full p-8 shadow-xl border-none">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-block mb-6">
-            <span className="text-3xl font-bold text-brand-primary">ragaku</span>
+          <Link href="/" className="inline-flex items-center gap-3 mb-6 group">
+            <div className="w-12 h-12 rounded-xl bg-bg-surface flex items-center justify-center shadow-md group-hover:shadow-lg transition-all overflow-hidden border border-border-subtle p-2">
+              <Image
+                src="/ragaku-logo.svg"
+                alt="Ragaku Logo"
+                width={32}
+                height={32}
+                className="w-8 h-8 object-contain group-hover:scale-110 transition-transform duration-300"
+              />
+            </div>
+            <span className="text-3xl font-extrabold text-text-primary font-vietnam tracking-tight">RAGAKU</span>
           </Link>
           <h1 className="text-2xl font-bold text-text-primary">
             {isSignUp ? 'Buat Akun Baru' : 'Selamat Datang Kembali'}
@@ -87,7 +97,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-border-base focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all bg-bg-subtle/30"
+              className="w-full px-4 py-3 rounded-xl border border-border-default focus:outline-none focus:ring-2 focus:ring-green-primary/20 focus:border-green-primary transition-all bg-bg-subtle/30"
               placeholder="nama@kampus.ac.id"
             />
           </div>
@@ -100,7 +110,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-border-base focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all bg-bg-subtle/30"
+              className="w-full px-4 py-3 rounded-xl border border-border-default focus:outline-none focus:ring-2 focus:ring-green-primary/20 focus:border-green-primary transition-all bg-bg-subtle/30"
               placeholder="••••••••"
             />
           </div>
@@ -114,12 +124,12 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-border-base text-center">
+        <div className="mt-8 pt-6 border-t border-border-default text-center">
           <p className="text-sm text-text-secondary">
             {isSignUp ? 'Sudah punya akun?' : 'Belum punya akun?'}
             <button
               onClick={() => setIsSignUp(!isSignUp)}
-              className="ml-2 text-brand-primary font-bold hover:underline"
+              className="ml-2 text-green-primary font-bold hover:underline"
             >
               {isSignUp ? 'Masuk' : 'Daftar Gratis'}
             </button>

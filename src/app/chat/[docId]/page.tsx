@@ -60,11 +60,11 @@ export default function ChatPage({ params }: ChatPageProps) {
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] bg-bg-base">
       {/* Header */}
-      <header className="bg-white border-b border-border-base px-4 py-3 flex items-center justify-between shadow-sm z-10">
+      <header className="bg-white border-b border-border-default px-4 py-3 flex items-center justify-between shadow-sm z-10">
         <div className="flex items-center gap-3 min-w-0">
           <Link 
             href="/dashboard" 
-            className="p-2 hover:bg-bg-subtle rounded-lg transition-colors text-text-muted hover:text-brand-primary"
+            className="p-2 hover:bg-bg-subtle rounded-lg transition-colors text-text-muted hover:text-green-primary"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />

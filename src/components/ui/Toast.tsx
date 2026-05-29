@@ -37,9 +37,9 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           <div
             key={t.id}
             className={`pointer-events-auto px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-right-10 duration-300 border ${
-              t.type === 'success' ? 'bg-success text-white border-success-dark' :
-              t.type === 'error' ? 'bg-danger text-white border-danger-dark' :
-              'bg-brand-primary text-white border-brand-primary-hover'
+              t.type === 'success' ? 'bg-success text-white border-success-text' :
+              t.type === 'error' ? 'bg-danger text-white border-danger-text' :
+              'bg-green-primary text-white border-green-pressed'
             }`}
           >
             <span className="text-xl">

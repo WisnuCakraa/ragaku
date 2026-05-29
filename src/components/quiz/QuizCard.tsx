@@ -35,14 +35,14 @@ const QuizCard: React.FC<QuizCardProps> = ({
     <div className="w-full max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Progress & Timer */}
       <div className="mb-8 grid grid-cols-2 gap-4">
-        <div className="bg-white border border-border-base rounded-xl p-3 shadow-sm">
+        <div className="bg-white border border-border-default rounded-xl p-3 shadow-sm">
           <div className="flex justify-between items-center mb-1">
             <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Progres</span>
-            <span className="text-[10px] font-bold text-brand-primary">{Math.round(progress)}%</span>
+            <span className="text-[10px] font-bold text-green-primary">{Math.round(progress)}%</span>
           </div>
           <div className="h-1.5 w-full bg-bg-subtle rounded-full overflow-hidden">
             <div 
-              className="h-full bg-brand-primary transition-all duration-500 ease-out"
+              className="h-full bg-green-primary transition-all duration-500 ease-out"
               style={{ width: `${progress}%` }}
             ></div>
           </div>
@@ -51,7 +51,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
         <div className={`rounded-xl p-3 shadow-sm border transition-colors duration-500 ${
           isBonusActive 
             ? 'bg-amber-50 border-amber-200 shadow-amber-100' 
-            : 'bg-white border-border-base'
+            : 'bg-white border-border-default'
         }`}>
           <div className="flex justify-between items-center mb-1">
             <span className={`text-[10px] font-bold uppercase tracking-wider ${
@@ -60,7 +60,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               {isBonusActive ? '⚡ Time Bonus Active' : 'Sisa Waktu'}
             </span>
             <span className={`text-[10px] font-bold ${
-              isBonusActive ? 'text-amber-700' : 'text-brand-primary'
+              isBonusActive ? 'text-amber-700' : 'text-green-primary'
             }`}>
               {minutes}:{seconds.toString().padStart(2, '0')}
             </span>
@@ -68,7 +68,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
           <div className="h-1.5 w-full bg-black/5 rounded-full overflow-hidden">
             <div 
               className={`h-full transition-all duration-1000 linear ${
-                isBonusActive ? 'bg-amber-500' : 'bg-brand-primary'
+                isBonusActive ? 'bg-amber-500' : 'bg-green-primary'
               }`}
               style={{ width: `${(timeLeft / 120) * 100}%` }}
             ></div>
@@ -108,7 +108,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
       {/* Explanation & Next Button */}
       {isAnswered && (
         <div className="animate-in fade-in zoom-in duration-300">
-          <div className="bg-bg-subtle border border-border-base rounded-2xl p-6 mb-8">
+          <div className="bg-bg-subtle border border-border-default rounded-2xl p-6 mb-8">
             <h4 className="text-sm font-bold text-text-primary mb-2 flex items-center gap-2">
               <span className="text-lg">💡</span> Penjelasan AI
             </h4>

@@ -31,7 +31,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
   }
 
   return (
-    <div className="bg-white border-t border-border-base p-4">
+    <div className="bg-white border-t border-border-default p-4">
       <div className="max-w-4xl mx-auto flex items-end gap-2">
         <textarea
           ref={textareaRef}
@@ -39,7 +39,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Tanyakan sesuatu tentang materi ini..."
-          className="grow resize-none max-h-32 border border-border-base rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all bg-bg-subtle/50"
+          className="grow resize-none max-h-32 border border-border-default rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-primary/20 focus:border-green-primary transition-all bg-bg-subtle/50"
           rows={1}
           disabled={disabled}
         />
@@ -49,7 +49,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
           className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
             !text.trim() || disabled
               ? 'bg-bg-subtle text-text-muted'
-              : 'bg-brand-primary text-white shadow-md hover:shadow-lg active:scale-95'
+              : 'bg-green-primary text-white shadow-md hover:shadow-lg active:scale-95'
           }`}
         >
           <svg

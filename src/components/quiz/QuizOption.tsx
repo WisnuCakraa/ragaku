@@ -20,7 +20,7 @@ const QuizOption: React.FC<QuizOptionProps> = ({
   disabled,
 }) => {
   let bgColor = 'bg-white'
-  let borderColor = 'border-border-base'
+  let borderColor = 'border-border-default'
   let textColor = 'text-text-primary'
 
   if (isCorrect) {
@@ -41,8 +41,8 @@ const QuizOption: React.FC<QuizOptionProps> = ({
     textColor = 'text-red-700'
   } else if (isSelected) {
     bgColor = 'bg-blue-50'
-    borderColor = 'border-brand-primary'
-    textColor = 'text-brand-primary'
+    borderColor = 'border-green-primary'
+    textColor = 'text-green-primary'
   }
 
   return (
@@ -50,7 +50,7 @@ const QuizOption: React.FC<QuizOptionProps> = ({
       onClick={onClick}
       disabled={disabled}
       className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 ${bgColor} ${borderColor} ${textColor} ${
-        !disabled ? 'hover:border-brand-primary/50 hover:bg-bg-subtle' : ''
+        !disabled ? 'hover:border-green-primary/50 hover:bg-bg-subtle' : ''
       } font-medium relative overflow-hidden group`}
     >
       <div className="flex items-center gap-3">
@@ -58,7 +58,7 @@ const QuizOption: React.FC<QuizOptionProps> = ({
           className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
             isSelected || isCorrect || isWrong 
             ? borderColor 
-            : 'border-border-base group-hover:border-brand-primary/30'
+            : 'border-border-default group-hover:border-green-primary/30'
           }`}
         >
           {isCorrect ? (

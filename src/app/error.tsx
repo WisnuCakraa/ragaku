@@ -30,7 +30,7 @@ export default function Error({
           <Button 
             variant="ghost" 
             onClick={() => window.location.href = '/dashboard'} 
-            className="w-full text-brand-primary"
+            className="w-full text-green-primary"
           >
             Kembali ke Dashboard
           </Button>

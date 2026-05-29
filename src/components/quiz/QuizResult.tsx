@@ -70,7 +70,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
             <LevelBadge level={level} />
           </div>
           <div className="mt-4 flex flex-col items-center">
-            <span className="text-4xl font-black text-brand-primary">+{totalXP} XP</span>
+            <span className="text-4xl font-black text-green-primary">+{totalXP} XP</span>
             {timeBonus > 0 && (
               <span className="text-xs font-bold text-orange-500 uppercase tracking-widest animate-pulse">
                 ⚡ Time Bonus +{timeBonus} XP
@@ -80,25 +80,25 @@ const QuizResult: React.FC<QuizResultProps> = ({
         </div>
       </div>
 
-      <div className="bg-white border border-border-base rounded-2xl p-6 mb-8 shadow-sm">
+      <div className="bg-white border border-border-default rounded-2xl p-6 mb-8 shadow-sm">
         {isPassed ? (
           <div className="space-y-4">
             {levelUp ? (
               <div className="animate-in slide-in-from-top duration-700">
-                <p className="text-xs font-bold text-brand-primary mb-3 uppercase tracking-widest">Level Up Unlocked!</p>
+                <p className="text-xs font-bold text-green-primary mb-3 uppercase tracking-widest">Level Up Unlocked!</p>
                 <div className="flex items-center justify-center gap-4 bg-bg-subtle p-4 rounded-xl">
                   <div className="text-center">
                     <LevelBadge level={level} />
                     <p className="text-[10px] mt-1 text-text-muted uppercase">Selesai</p>
                   </div>
-                  <span className="text-2xl text-brand-primary animate-pulse">➜</span>
+                  <span className="text-2xl text-green-primary animate-pulse">➜</span>
                   <div className="text-center">
                     <LevelBadge level={nextLevel} />
-                    <p className="text-[10px] mt-1 text-brand-primary font-bold uppercase">Terbuka</p>
+                    <p className="text-[10px] mt-1 text-green-primary font-bold uppercase">Terbuka</p>
                   </div>
                 </div>
                 <p className="mt-4 text-sm text-text-primary font-medium">
-                  Selamat! Kamu mencapai ambang batas XP untuk level <span className="capitalize text-brand-primary">{nextLevel}</span>.
+                  Selamat! Kamu mencapai ambang batas XP untuk level <span className="capitalize text-green-primary">{nextLevel}</span>.
                 </p>
               </div>
             ) : (
@@ -107,9 +107,9 @@ const QuizResult: React.FC<QuizResultProps> = ({
                   <span>Progres XP</span>
                   <span>Menuju {nextLevel}</span>
                 </div>
-                <div className="w-full bg-bg-subtle h-3 rounded-full overflow-hidden border border-border-base">
+                <div className="w-full bg-bg-subtle h-3 rounded-full overflow-hidden border border-border-default">
                   <div 
-                    className="bg-brand-primary h-full transition-all duration-1000 ease-out"
+                    className="bg-green-primary h-full transition-all duration-1000 ease-out"
                     style={{ width: `${Math.min((totalXP / currentThreshold) * 100, 100)}%` }}
                   />
                 </div>

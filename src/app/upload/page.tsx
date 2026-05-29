@@ -58,7 +58,7 @@ export default function UploadPage() {
   return (
     <div className="max-w-3xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
       <div className="mb-8 flex items-center gap-4">
-        <Link href="/dashboard" className="text-text-muted hover:text-brand-primary transition-colors text-2xl font-bold">
+        <Link href="/dashboard" className="text-text-muted hover:text-green-primary transition-colors text-2xl font-bold">
           ←
         </Link>
         <div>
@@ -74,7 +74,7 @@ export default function UploadPage() {
 
         {state === 'selected' && file && (
           <div className="text-center animate-in fade-in zoom-in duration-300">
-            <div className="w-20 h-20 bg-blue-50 text-brand-primary rounded-2xl flex items-center justify-center text-4xl mx-auto mb-6">
+            <div className="w-20 h-20 bg-blue-50 text-green-primary rounded-2xl flex items-center justify-center text-4xl mx-auto mb-6">
               📄
             </div>
             <h3 className="heading-3 mb-2">{file.name}</h3>
