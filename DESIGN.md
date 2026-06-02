@@ -283,11 +283,174 @@ These are hard rules. Antigravity must not do any of the following when working 
 
 ---
 
-## 12. File references
+## 12. Component architecture — Atomic Design
+
+Ragaku follows **Atomic Design** methodology. When generating any UI — whether a new feature, a page, or a small change — **never write UI logic directly inside a page file**. Always break it down into reusable components first.
+
+### The rule in one sentence
+> If a UI element appears more than once, or could appear more than once in the future, it must be a component — not inline JSX in a page.
+
+---
+
+### Folder structure
+
+```
+components/
+├── atoms/          # Smallest indivisible UI units
+├── molecules/      # Combinations of atoms
+├── organisms/      # Complex, self-contained UI sections
+├── templates/      # Page layout shells (no real data)
+└── ui/             # shadcn/ui or third-party re-exports (do not modify)
+
+app/
+└── (routes)/
+    └── page.tsx    # Pages only — compose organisms, fetch data, pass props
+```
+
+---
+
+### Atom — smallest unit
+
+A single, standalone UI element with no children components. It receives props only, has no internal state (unless purely visual like hover), and is never tied to a specific page context.
+
+**Examples for Ragaku:**
+```
+atoms/
+├── Button.tsx           — primary, ghost, destructive variants
+├── Badge.tsx            — success, danger, warning, bronze, silver, gold, ai
+├── ProgressBar.tsx      — track + fill, accepts value 0-100
+├── Avatar.tsx           — user avatar with fallback initials
+├── IconButton.tsx       — icon-only button
+├── Spinner.tsx          — loading indicator
+├── TextLine.tsx         — skeleton shimmer line
+└── Tag.tsx              — small label pill (e.g. "15 topics")
+```
+
+**Rule:** If you find yourself writing `className="bg-green-primary text-bg-base rounded-full px-3 py-1 text-xs font-semibold"` inline in a page or organism — stop. That is a `<Badge />` atom.
+
+---
+
+### Molecule — atoms working together
+
+A group of atoms that form a small, reusable UI pattern. Molecules have a single clear responsibility.
+
+**Examples for Ragaku:**
+```
+molecules/
+├── KnowledgeBaseCard.tsx     — thumbnail + title + tag + progress bar + badge
+├── StatCard.tsx              — icon + number + label (e.g. "24 PDFs")
+├── QuizAnswerOption.tsx      — radio-style answer row, variants: default/correct/wrong
+├── LeagueCard.tsx            — bronze/silver/gold card with lock state
+├── SearchBar.tsx             — input + icon + clear button
+├── UserXPBar.tsx             — level label + progress bar + XP count
+├── AIExplanationCard.tsx     — indigo card with ✦ icon + explanation text
+└── DocumentListItem.tsx      — icon + filename + metadata + action button
+```
+
+---
+
+### Organism — self-contained section
+
+A complex UI block composed of molecules and atoms. Organisms represent a distinct section of the interface and may manage their own local state.
+
+**Examples for Ragaku:**
+```
+organisms/
+├── Sidebar.tsx               — nav links, user info, XP bar
+├── DashboardStats.tsx        — row of StatCards
+├── RecentKnowledgeBases.tsx  — header + list of KnowledgeBaseCards
+├── QuizQuestion.tsx          — timer + question text + list of QuizAnswerOptions + AIExplanationCard
+├── LeagueSelector.tsx        — heading + row of LeagueCaards + CTA
+├── ChatMessage.tsx           — avatar + message bubble + timestamp
+└── AuthForm.tsx              — login/register tabs + inputs + submit button
+```
+
+---
+
+### Template — layout shell
+
+A page layout that defines structure (grid, sidebar position, header slot) without any real data. Templates accept children or slots.
+
+**Examples for Ragaku:**
+```
+templates/
+├── DashboardLayout.tsx       — sidebar + main content area
+├── QuizLayout.tsx            — full-screen quiz shell with timer header
+├── AuthLayout.tsx            — split panel (green left + form right)
+└── LandingLayout.tsx         — navbar + sections + footer
+```
+
+---
+
+### Page — composition only
+
+Pages live in `app/(routes)/page.tsx`. A page file should:
+- Fetch data (server component) or set up client state
+- Compose organisms and templates
+- Pass data down as props
+- **Contain zero inline UI styling or JSX beyond composition**
+
+```tsx
+// ✅ Correct — page.tsx
+export default async function DashboardPage() {
+  const data = await fetchDashboardData();
+  return (
+    <DashboardLayout>
+      <DashboardStats stats={data.stats} />
+      <RecentKnowledgeBases items={data.knowledgeBases} />
+    </DashboardLayout>
+  );
+}
+
+// ❌ Wrong — UI built directly inside page
+export default function DashboardPage() {
+  return (
+    <div className="flex gap-4 p-6">
+      <div className="bg-bg-surface rounded-lg p-4 border border-border-subtle">
+        <span className="text-text-muted text-xs">PDFs</span>
+        <h2 className="text-text-primary text-2xl font-bold">24</h2>
+      </div>
+      {/* ... more inline UI ... */}
+    </div>
+  );
+}
+```
+
+---
+
+### Practical rules for Antigravity
+
+When generating or editing any UI code, follow this checklist in order:
+
+1. **Check if the component already exists** in `components/` before creating a new one. Reuse before creating.
+2. **Identify the correct level** — is this an atom, molecule, or organism? Place it in the right folder.
+3. **Never write one-off styled divs in a page** — extract to a component immediately, even if it's only used once for now.
+4. **Props over hardcoding** — if a value could vary (label, color variant, size), make it a prop with a sensible default.
+5. **Variants via props, not duplicate components** — a `<Badge variant="success" />` is correct; separate `<SuccessBadge />` and `<DangerBadge />` components are wrong.
+6. **One component, one file** — do not put multiple exported components in one file unless they are tightly coupled sub-components (e.g. `QuizAnswerOption` might export a `QuizAnswerGroup` from the same file).
+7. **Co-locate types** — define the component's props interface in the same file, above the component function.
+
+---
+
+### Quick decision guide
+
+```
+"Should this be a component?"
+
+Is it a visual element with styling?  →  Yes → component
+Does it appear (or could appear) in more than one place?  →  Yes → component
+Is it more than ~5 lines of JSX?  →  Yes → component
+Does it have a clear single responsibility?  →  Yes → component
+Is it only data/logic with no UI?  →  No → hook or util, not a component
+```
+
+---
+
+## 13. File references
 
 | File | Purpose |
 |------|---------|
 | `app/globals.css` | All CSS custom property definitions (`:root` + `.dark`) |
 | `tailwind.config.ts` | Token mapping to Tailwind class names |
 | `app/layout.tsx` | Theme provider setup + `suppressHydrationWarning` |
-| `ragaku-color-refactor-prompt.md` | Full token list with hex values + Next.js dark mode implementation guide |   
+| `ragaku-color-refactor-prompt.md` | Full token list with hex values + Next.js dark mode implementation guide |

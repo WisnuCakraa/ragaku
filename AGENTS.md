@@ -6,15 +6,20 @@ This file is the authoritative instruction set for any AI agent (Antigravity, Co
 
 ---
 
-## 0. First Action: Always Read DESIGN.md
+## 0. First Action: Always Read PRD.md AND DESIGN.md
 
-Before touching any UI file — including `.tsx`, `.css`, or `.md` — you **must** read `DESIGN.md` in the root of this repository. It is the single source of truth for every visual and structural decision in Ragaku.
+Before making **any** change — feature, bug fix, refactor, or UI edit — you **must** read these two files:
 
 ```
+PRD.md    — defines: product requirements, features scope, database schema, API contracts, out-of-scope items
 DESIGN.md — defines: colors, typography, spacing, shadows, borders, motion, icons, components
 ```
 
-Do not proceed with any UI task until you have verified your plan against DESIGN.md. If your planned output would violate any rule in DESIGN.md, do not proceed — ask the user for clarification instead.
+**Reading order:**
+1. `PRD.md` — understand WHAT you are building and what is NOT allowed
+2. `DESIGN.md` — understand HOW it should look and behave visually
+
+Do not proceed with any task until you have verified your plan against both files. If your planned output would violate any rule in either file, do not proceed — ask the user for clarification instead.
 
 ---
 
@@ -33,15 +38,17 @@ Do not proceed with any UI task until you have verified your plan against DESIGN
 
 ---
 
-## 2. Mandatory reading order for UI tasks
+## 2. Mandatory reading order
 
-When assigned any task that involves UI or styling, read these files **in order** before writing any code:
+### For ALL tasks (feature, API, logic):
+1. `PRD.md` — product requirements, feature scope, what is out of scope
+2. The specific file you are editing — understand what is already there
 
-1. `DESIGN.md` — visual language rules (colors, fonts, spacing, motion, components)
-2. `src/app/globals.css` — actual CSS variable definitions for all design tokens
-3. The specific file you are editing — understand what is already there
+### Additionally for UI / styling tasks:
+3. `DESIGN.md` — visual language rules (colors, fonts, spacing, motion, components)
+4. `src/app/globals.css` — actual CSS variable definitions for all design tokens
 
-Do not skip step 1 or 2. These files tell you what you are allowed to write.
+Do not skip any step. PRD.md tells you WHAT is allowed. DESIGN.md tells you HOW it should look.
 
 ---
 
@@ -180,8 +187,16 @@ These rules exist because they have caused bugs in this project before:
 
 ## 8. Before submitting any change
 
-Run through this checklist mentally before finishing any UI task:
+Run through this checklist mentally before finishing any task:
 
+**Product requirements:**
+- [ ] Did I read `PRD.md` before starting?
+- [ ] Is this feature/change within scope (not in the Out of Scope list in PRD.md §8)?
+- [ ] Does the API contract match what is defined in PRD.md §5?
+- [ ] If touching the database, is there a migration file in `supabase/migrations/`?
+- [ ] Are TypeScript types taken from `src/types/index.ts` (not redefined locally)?
+
+**UI / Design (only for UI tasks):**
 - [ ] Did I read `DESIGN.md` before starting?
 - [ ] Are all colors using design tokens (no hex, no Tailwind built-ins)?
 - [ ] Are all fonts using `font-jakarta` or `font-vietnam` only?
@@ -196,10 +211,15 @@ Run through this checklist mentally before finishing any UI task:
 
 ## 9. When in doubt
 
-If you are unsure whether something is allowed by the design system:
+If you are unsure whether something is allowed:
 
+**For product/feature questions:**
+1. Check `PRD.md` §4 (feature specs) and §8 (out of scope) — it probably answers the question
+2. If still unclear, **ask the user** — do not guess and implement something out of scope
+
+**For design/styling questions:**
 1. Check `DESIGN.md` first — it probably answers the question
 2. Check `globals.css` — look for the nearest matching token
 3. If genuinely ambiguous, **ask the user** — do not guess and introduce a new value
 
-The design system is intentional and complete. Gaps are bugs, not freedom.
+Both documents are intentional and complete. Gaps are bugs, not freedom.
