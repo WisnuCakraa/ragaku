@@ -5,13 +5,33 @@ import Link from 'next/link'
 import Card from '@/components/ui/Card'
 import LevelBadge from '@/components/quiz/LevelBadge'
 import Button from '@/components/ui/Button'
+import { QuizLevel } from '@/types'
 
 export const dynamic = 'force-dynamic'
 
 interface ReviewPageProps {
-  params: {
+  params: Promise<{
     quizId: string
-  }
+  }>
+}
+
+interface HistoryQuestion {
+  question: string
+  options: string[]
+  correctAnswer: string
+  userAnswer: string
+  explanation: string
+}
+
+interface QuizHistoryWithDoc {
+  id: string
+  created_at: string
+  level: QuizLevel
+  score: number
+  questions: HistoryQuestion[]
+  documents: {
+    title: string
+  } | null
 }
 
 export default async function ReviewPage({ params }: ReviewPageProps) {
@@ -19,12 +39,11 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) {
-    redirect('/login')
-  }
+  if (!user) redirect('/login')
+
 
   // 1. Fetch Quiz History
-  const { data: history, error } = await supabase
+  const { data, error } = await supabase
     .from('quiz_history')
     .select(`
       *,
@@ -35,13 +54,14 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
     .eq('id', quizId)
     .single()
 
+  const history = data as QuizHistoryWithDoc
+
   if (error || !history) {
     console.error('Error fetching quiz history:', error)
     redirect('/progress')
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const questions = history.questions as any[]
+  const questions = history.questions
   const correctCount = questions.filter(q => q.userAnswer === q.correctAnswer).length
   const totalQuestions = questions.length
 
@@ -57,8 +77,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-              <LevelBadge level={history.level as any} size="md" />
+              <LevelBadge level={history.level} size="md" />
               <span className="text-text-muted text-sm capitalize">
                 {new Date(history.created_at).toLocaleDateString('id-ID', {
                   weekday: 'long',
@@ -68,7 +87,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
                 })}
               </span>
             </div>
-            <h1 className="heading-2 mb-2">{(history as any).documents.title}</h1>
+            <h1 className="heading-2 mb-2">{history.documents?.title || 'Dokumen'}</h1>
             <p className="text-text-secondary">Hasil Review Pembelajaran</p>
           </div>
           <div className="bg-bg-subtle p-6 rounded-2xl flex flex-col items-center justify-center min-w-[140px] border border-border-default">
@@ -85,14 +104,13 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
         <h2 className="heading-3 mb-6 flex items-center gap-3">
           <span>🧐</span> Detail Jawaban
         </h2>
-        
+
         {questions.map((q, idx) => {
           const isCorrect = q.userAnswer === q.correctAnswer
-          
+
           return (
-            <Card key={idx} className={`p-6 md:p-8 border-l-4 transition-all hover:shadow-md ${
-              isCorrect ? 'border-l-success' : 'border-l-danger'
-            }`}>
+            <Card key={idx} className={`p-6 md:p-8 border-l-4 transition-all hover:shadow-md ${isCorrect ? 'border-l-success' : 'border-l-danger'
+              }`}>
               <div className="flex items-start gap-4 mb-6">
                 <span className="shrink-0 w-8 h-8 rounded-full bg-bg-subtle flex items-center justify-center font-bold text-text-secondary text-sm">
                   {idx + 1}
@@ -106,7 +124,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
                 {q.options.map((option: string, optIdx: number) => {
                   const isUserAnswer = q.userAnswer === option
                   const isCorrectAnswer = q.correctAnswer === option
-                  
+
                   let style = 'bg-bg-subtle border-border-default text-text-secondary grayscale opacity-60'
                   let icon = null
 
@@ -119,8 +137,8 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
                   }
 
                   return (
-                    <div 
-                      key={optIdx} 
+                    <div
+                      key={optIdx}
                       className={`px-5 py-4 rounded-xl border-2 text-sm flex justify-between items-center transition-all ${style}`}
                     >
                       <span className="flex-1">{option}</span>

@@ -10,10 +10,6 @@ interface ChatMessage {
   content: string
 }
 
-/**
- * Generates a chat completion using the configured provider.
- * Automatically falls back to Groq if Google fails (e.g., due to rate limits).
- */
 export async function generateChatCompletion(
   messages: ChatMessage[],
   options: { temperature?: number; jsonMode?: boolean } = {}
@@ -26,7 +22,6 @@ export async function generateChatCompletion(
   } catch (error) {
     console.error(`AI Provider (${PROVIDER}) error:`, error)
 
-    // Dynamic fallback to Groq if Google was the primary and it failed
     if (PROVIDER === 'google') {
       console.warn('Google AI failed or hit quota. Falling back to Groq...')
       try {
@@ -41,9 +36,6 @@ export async function generateChatCompletion(
   }
 }
 
-/**
- * Helper to call Groq API.
- */
 async function callGroq(
   messages: ChatMessage[],
   options: { temperature?: number; jsonMode?: boolean } = {}
@@ -54,6 +46,6 @@ async function callGroq(
     temperature: options.temperature ?? 0.3,
     response_format: options.jsonMode ? { type: 'json_object' } : undefined,
   })
-  
+
   return completion.choices[0].message.content
 }

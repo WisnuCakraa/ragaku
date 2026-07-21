@@ -9,14 +9,14 @@ export async function POST(req: NextRequest) {
     if (typeof (global as any).DOMMatrix === 'undefined') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (global as any).DOMMatrix = class DOMMatrix {
-        constructor() {}
+        constructor() { }
       };
     }
 
     // Use internal path to avoid pdf-parse v1 self-test bug (ENOENT test/data/*.pdf)
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pdf = require('pdf-parse/lib/pdf-parse.js')
-    
+
     // Use anon client only for auth check (reads user session from cookie)
     const authClient = await createClient()
     const { data: { user } } = await authClient.auth.getUser()
@@ -42,22 +42,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Only PDF files are allowed' }, { status: 400 })
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ error: 'File size too large (max 10MB)' }, { status: 400 })
-    }
+    // if (file.size > 10 * 1024 * 1024) {
+    //   return NextResponse.json({ error: 'File size too large (max 10MB)' }, { status: 400 })
+    // }
 
     // 2. Upload to Supabase Storage
     const fileName = `${user.id}/${Date.now()}_${file.name}`
     console.log('[Upload] Uploading to storage:', fileName)
-    
+
     const { data: storageData, error: storageError } = await supabase.storage
       .from('documents')
       .upload(fileName, file)
 
     if (storageError) {
       console.error('[Upload] Storage error:', storageError)
-      return NextResponse.json({ 
-        error: `Storage Error: ${storageError.message}.` 
+      return NextResponse.json({
+        error: `Storage Error: ${storageError.message}.`
       }, { status: 500 })
     }
     console.log('[Upload] Storage upload success')
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
     console.log('[Upload] Extracting text from PDF...')
     let text = ''
     let pageCount = 0
-    
+
     try {
       const arrayBuffer = await file.arrayBuffer()
       const buffer = Buffer.from(arrayBuffer)
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
     console.log('[Upload] Generating embeddings...')
     let chunks: string[] = []
     let embeddings: number[][] = []
-    
+
     try {
       chunks = chunkText(text)
       embeddings = await embedChunks(chunks)

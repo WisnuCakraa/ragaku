@@ -1,54 +1,176 @@
 'use client'
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react'
+import React, { createContext, useContext, useState, useCallback } from 'react'
+import { X, CheckCircle2, AlertCircle, AlertTriangle, Info } from 'lucide-react'
 
-type ToastType = 'success' | 'error' | 'info'
+export type ToastType = 'success' | 'error' | 'warning' | 'info'
+export type ToastPosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center'
 
-interface Toast {
+export interface ToastItem {
   id: string
   message: string
   type: ToastType
+  title?: string
+  duration?: number
+  position?: ToastPosition
+}
+
+interface ToastOptions {
+  title?: string
+  duration?: number
+  position?: ToastPosition
 }
 
 interface ToastContextType {
-  toast: (message: string, type?: ToastType) => void
+  toast: {
+    (message: string, type?: ToastType, options?: ToastOptions): void
+    success: (message: string, options?: ToastOptions) => void
+    error: (message: string, options?: ToastOptions) => void
+    warning: (message: string, options?: ToastOptions) => void
+    info: (message: string, options?: ToastOptions) => void
+  }
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined)
 
-export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [toasts, setToasts] = useState<Toast[]>([])
+export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [toasts, setToasts] = useState<ToastItem[]>([])
 
-  const toast = useCallback((message: string, type: ToastType = 'info') => {
-    const id = Math.random().toString(36).substring(2, 9)
-    setToasts((prev) => [...prev, { id, message, type }])
-    
-    // Auto remove after 3 seconds
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id))
-    }, 3000)
+  const removeToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id))
   }, [])
 
+  const addToast = useCallback(
+    (message: string, type: ToastType = 'info', options?: ToastOptions) => {
+      const id = Math.random().toString(36).substring(2, 9)
+      const duration = options?.duration ?? 4000
+      const position = options?.position ?? 'top-right'
+      const title = options?.title
+
+      setToasts((prev) => [
+        ...prev,
+        { id, message, type, title, duration, position }
+      ])
+
+      if (duration > 0) {
+        setTimeout(() => {
+          removeToast(id)
+        }, duration)
+      }
+    },
+    [removeToast]
+  )
+
+  // Construct the legacy-compatible + dot-notation toast function
+  const toastAction = useCallback(
+    (message: string, type?: ToastType, options?: ToastOptions) => {
+      addToast(message, type, options)
+    },
+    [addToast]
+  ) as any
+
+  // Attach dot-notation helpers
+  toastAction.success = useCallback(
+    (message: string, options?: ToastOptions) => addToast(message, 'success', options),
+    [addToast]
+  )
+  toastAction.error = useCallback(
+    (message: string, options?: ToastOptions) => addToast(message, 'error', options),
+    [addToast]
+  )
+  toastAction.warning = useCallback(
+    (message: string, options?: ToastOptions) => addToast(message, 'warning', options),
+    [addToast]
+  )
+  toastAction.info = useCallback(
+    (message: string, options?: ToastOptions) => addToast(message, 'info', options),
+    [addToast]
+  )
+
+  // Group toasts by their active position container
+  const positionGroups = toasts.reduce((groups, t) => {
+    const pos = t.position || 'top-right'
+    if (!groups[pos]) {
+      groups[pos] = []
+    }
+    groups[pos].push(t)
+    return groups
+  }, {} as Record<ToastPosition, ToastItem[]>)
+
+  const getPositionClasses = (position: ToastPosition) => {
+    switch (position) {
+      case 'top-right':
+        return 'top-6 right-6 flex-col-reverse items-end'
+      case 'top-left':
+        return 'top-6 left-6 flex-col-reverse items-start'
+      case 'bottom-right':
+        return 'bottom-6 right-6 flex-col items-end'
+      case 'bottom-left':
+        return 'bottom-6 left-6 flex-col items-start'
+      case 'top-center':
+        return 'top-6 left-1/2 -translate-x-1/2 flex-col-reverse items-center'
+      case 'bottom-center':
+        return 'bottom-6 left-1/2 -translate-x-1/2 flex-col items-center'
+      default:
+        return 'top-6 right-6 flex-col-reverse items-end'
+    }
+  }
+
+  const getIcon = (type: ToastType) => {
+    switch (type) {
+      case 'success':
+        return <CheckCircle2 size={18} className="text-green-primary shrink-0 mt-0.5" />
+      case 'error':
+        return <AlertCircle size={18} className="text-danger-text shrink-0 mt-0.5" />
+      case 'warning':
+        return <AlertTriangle size={18} className="text-warning-text shrink-0 mt-0.5" />
+      case 'info':
+        return <Info size={18} className="text-info-text shrink-0 mt-0.5" />
+    }
+  }
+
   return (
-    <ToastContext.Provider value={{ toast }}>
+    <ToastContext.Provider value={{ toast: toastAction }}>
       {children}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none">
-        {toasts.map((t) => (
+
+      {/* Dynamic multi-position overlay containers */}
+      {Object.entries(positionGroups).map(([position, list]) => {
+        if (list.length === 0) return null
+
+        return (
           <div
-            key={t.id}
-            className={`pointer-events-auto px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-right-10 duration-300 border ${
-              t.type === 'success' ? 'bg-success text-white border-success-text' :
-              t.type === 'error' ? 'bg-danger text-white border-danger-text' :
-              'bg-green-primary text-white border-green-pressed'
-            }`}
+            key={position}
+            className={`fixed z-[9999] flex gap-3 pointer-events-none w-full max-w-sm md:max-w-md ${getPositionClasses(
+              position as ToastPosition
+            )}`}
           >
-            <span className="text-xl">
-              {t.type === 'success' ? '✅' : t.type === 'error' ? '❌' : 'ℹ️'}
-            </span>
-            <span className="font-semibold text-sm">{t.message}</span>
+            {list.map((t) => (
+              <div
+                key={t.id}
+                className="pointer-events-auto flex items-start gap-3 bg-bg-surface border border-border-subtle p-4 rounded-xl shadow-lg transition-all duration-300 animate-in fade-in slide-in-from-bottom-3 max-w-sm w-[calc(100vw-32px)]"
+              >
+                {getIcon(t.type)}
+                <div className="flex-1 min-w-0">
+                  {t.title && (
+                    <h4 className="text-xs font-extrabold text-text-primary uppercase tracking-wider mb-1 font-jakarta">
+                      {t.title}
+                    </h4>
+                  )}
+                  <p className="text-sm font-medium text-text-secondary leading-normal font-jakarta">
+                    {t.message}
+                  </p>
+                </div>
+                <button
+                  onClick={() => removeToast(t.id)}
+                  className="p-1 text-text-muted hover:text-text-primary rounded-full hover:bg-bg-subtle transition-colors shrink-0"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        )
+      })}
     </ToastContext.Provider>
   )
 }

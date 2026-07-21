@@ -17,7 +17,6 @@ interface ChatPageProps {
 export default function ChatPage({ params }: ChatPageProps) {
   const { docId } = use(params)
   const [document, setDocument] = useState<Document | null>(null)
-  const [isNavigating, setIsNavigating] = useState(false)
   const { messages, isLoading, error, sendMessage } = useChat()
   const router = useRouter()
   const supabase = createClient()
@@ -59,11 +58,10 @@ export default function ChatPage({ params }: ChatPageProps) {
 
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] bg-bg-base">
-      {/* Header */}
       <header className="bg-white border-b border-border-default px-4 py-3 flex items-center justify-between shadow-sm z-10">
         <div className="flex items-center gap-3 min-w-0">
-          <Link 
-            href="/dashboard" 
+          <Link
+            href="/dashboard"
             className="p-2 hover:bg-bg-subtle rounded-lg transition-colors text-text-muted hover:text-green-primary"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,10 +73,10 @@ export default function ChatPage({ params }: ChatPageProps) {
             <p className="text-[10px] text-text-muted uppercase tracking-wider font-semibold">Mode Chat AI</p>
           </div>
         </div>
-        
+
         <Link href={`/quiz/${docId}`}>
-          <Button 
-            size="sm" 
+          <Button
+            size="sm"
             className="gap-2 bg-orange-500 hover:bg-orange-600 border-none text-white shadow-sm"
           >
             <span>Mulai Quiz</span>
@@ -89,18 +87,13 @@ export default function ChatPage({ params }: ChatPageProps) {
         </Link>
       </header>
 
-      {/* error banner */}
       {error && (
         <div className="bg-red-50 border-b border-red-100 px-4 py-2 text-xs text-red-600 font-medium flex items-center gap-2">
           <span>⚠️</span>
           <p>{error}</p>
         </div>
       )}
-
-      {/* Main Chat Area */}
       <ChatWindow messages={messages} isLoading={isLoading} />
-
-      {/* Footer / Input */}
       <ChatInput onSend={handleSend} disabled={isLoading} />
     </div>
   )

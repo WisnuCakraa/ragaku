@@ -276,3 +276,13 @@
       radial-gradient(circle at 90% 80%, rgba(39, 207, 106, 0.15) 0%, transparent 40%);
   }
 }
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}

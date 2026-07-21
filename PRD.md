@@ -358,7 +358,7 @@ Fitur-fitur berikut **sengaja tidak ada** dalam Ragaku v1 (skripsi). Jangan tamb
 ## 9. Behavior Rules untuk AI Agent
 
 ### Sebelum mengerjakan task apapun:
-1. Baca `PRD.md` ini (dokumen ini)
+1. Baca `docs/PRD.md` ini (dokumen ini)
 2. Baca `DESIGN.md` jika task melibatkan UI
 3. Baca `AGENTS.md` untuk aturan coding dan konvensi
 

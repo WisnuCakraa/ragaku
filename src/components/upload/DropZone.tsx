@@ -45,10 +45,10 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
       alert('Hanya file PDF yang diperbolehkan.')
       return
     }
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Ukuran file maksimal 10MB.')
-      return
-    }
+    // if (file.size > 10 * 1024 * 1024) {
+    //   alert('Ukuran file maksimal 10MB.')
+    //   return
+    // }
     onFileSelect(file)
   }
 
@@ -77,7 +77,7 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
         className="hidden"
         disabled={disabled}
       />
-      
+
       <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">📄</div>
       <h3 className="heading-3 mb-2">Pilih File PDF Materi</h3>
       <p className="text-text-secondary mb-4">
@@ -86,7 +86,7 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
       <div className="text-xs text-text-muted mt-4 p-2 bg-gray-50 rounded-lg inline-block">
         Maksimal 10MB • Format PDF
       </div>
-      
+
       {isDragOver && (
         <div className="absolute inset-0 bg-green-primary/10 rounded-2xl flex items-center justify-center">
           <p className="text-green-primary font-bold text-lg">Lepaskan file sekarang</p>

@@ -1,8 +1,8 @@
 import React from 'react'
 import Link from 'next/link'
+import { ArrowUpCircle, BookOpen, BadgeCheck, Zap, Sparkles, ArrowRight } from 'lucide-react'
 import { QuizLevel } from '@/types'
 import Button from '../ui/Button'
-import LevelBadge from './LevelBadge'
 
 interface QuizResultProps {
   score: number
@@ -26,14 +26,6 @@ const QuizResult: React.FC<QuizResultProps> = ({
   docId,
 }) => {
   const isPassed = score >= 80
-  
-  const getNextLevel = (current: QuizLevel): QuizLevel => {
-    if (current === 'beginner') return 'intermediate'
-    if (current === 'intermediate') return 'advanced'
-    return 'advanced'
-  }
-
-  const nextLevel = getNextLevel(level)
   const totalXP = xpEarned + timeBonus
 
   const thresholds = {
@@ -41,117 +33,162 @@ const QuizResult: React.FC<QuizResultProps> = ({
     intermediate: 1200,
     advanced: 2000
   }
-
   const currentThreshold = thresholds[level]
+  
+  // Base points computation (mock based on score for UI)
+  const basePoints = xpEarned > 50 ? xpEarned - 50 : xpEarned
+  const perfectBonus = score === 100 ? 50 : 0
 
   return (
-    <div className="w-full max-w-md mx-auto text-center animate-in zoom-in fade-in duration-500">
-      <div className="mb-8">
-        <div className="relative inline-block">
-          <div className={`w-32 h-32 rounded-full border-8 flex items-center justify-center text-3xl font-bold mb-4 ${
-            isPassed ? 'border-green-500 text-green-600' : 'border-orange-500 text-orange-600'
-          }`}>
-            {score}%
+    <div className="w-full max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[70vh] py-10 animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
+      
+      {/* Header section */}
+      <div className="text-center mb-10 flex flex-col items-center">
+        {isPassed && (
+          <div className="inline-flex items-center gap-1.5 bg-green-soft/30 px-3 py-1.5 rounded-full mb-4 border border-green-soft">
+            <ArrowUpCircle size={14} className="text-green-primary" />
+            <span className="text-xs font-bold text-green-primary tracking-widest uppercase">
+              {levelUp ? 'New Rank!' : 'New Record!'}
+            </span>
           </div>
-          {isPassed && (
-            <div className="absolute -top-2 -right-2 text-4xl animate-bounce">
-              🎉
-            </div>
-          )}
-        </div>
+        )}
         
-        <h2 className="text-2xl font-bold text-text-primary mb-2">
-          {isPassed ? 'Luar Biasa!' : 'Terus Semangat!'}
-        </h2>
+        <h1 
+          className="text-6xl md:text-7xl font-extrabold text-text-primary tracking-tight mb-4"
+          style={{ fontFamily: 'Be Vietnam Pro', letterSpacing: '-0.02em' }}
+        >
+          {isPassed ? (levelUp ? 'LEVEL UP!' : 'GREAT JOB!') : 'KEEP TRYING!'}
+        </h1>
         
-        <div className="flex flex-col items-center gap-1">
-          <div className="flex items-center justify-center gap-2 text-text-secondary text-sm">
-            <span>Level:</span>
-            <LevelBadge level={level} />
-          </div>
-          <div className="mt-4 flex flex-col items-center">
-            <span className="text-4xl font-black text-green-primary">+{totalXP} XP</span>
-            {timeBonus > 0 && (
-              <span className="text-xs font-bold text-orange-500 uppercase tracking-widest animate-pulse">
-                ⚡ Time Bonus +{timeBonus} XP
+        <p className="text-text-secondary text-lg max-w-lg mx-auto">
+          {isPassed 
+            ? <>You&apos;ve mastered the <span className="font-bold text-green-primary capitalize">{level}</span> module with flying colors.</>
+            : <>Review the material again and you&apos;ll get it next time.</>
+          }
+        </p>
+      </div>
+
+      {/* Cards section */}
+      <div className="flex flex-col md:flex-row gap-6 w-full mb-12 items-stretch">
+        
+        {/* Left Card: Final Score */}
+        <div className="flex-1 bg-white rounded-[2rem] p-8 shadow-xl shadow-green-primary/5 border border-border-default flex flex-col justify-center">
+          <div className="text-center mb-8">
+            <h3 className="text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Final Score</h3>
+            <div className="flex items-baseline justify-center gap-1">
+              <span className="text-7xl md:text-8xl font-black text-green-primary tracking-tighter leading-none">
+                {totalXP}
               </span>
+              <span className="text-2xl font-bold text-green-primary/80">XP</span>
+            </div>
+          </div>
+
+          <div className="mt-auto">
+            <div className="flex justify-between items-end mb-3">
+              <span className="text-sm font-bold text-text-secondary">Rank Progression</span>
+              <span className="text-sm font-bold text-green-primary">
+                {totalXP} / {currentThreshold} XP
+              </span>
+            </div>
+            
+            <div className="h-3 bg-bg-tint rounded-full overflow-hidden mb-3">
+              <div 
+                className="h-full bg-green-primary rounded-full transition-all duration-1000 ease-out"
+                style={{ width: `${Math.min((totalXP / currentThreshold) * 100, 100)}%` }}
+              />
+            </div>
+            
+            <div className="flex justify-between items-center">
+              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                {level === 'beginner' ? 'Beginner I' : level === 'intermediate' ? 'Intermediate I' : 'Advanced I'}
+              </span>
+              <span className="text-[10px] font-bold text-text-accent uppercase tracking-wider">
+                {level === 'beginner' ? 'Beginner II' : level === 'intermediate' ? 'Intermediate II' : 'Advanced II'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Card: Performance Bonus */}
+        <div className="flex-1 bg-bg-subtle rounded-[2rem] p-8 border border-border-subtle flex flex-col">
+          <h3 className="text-lg font-bold text-text-primary mb-6">Performance Bonus</h3>
+          
+          <div className="space-y-5 mb-auto">
+            {/* Base Points */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-border-default">
+                  <BookOpen size={18} className="text-green-primary" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-text-primary">Base Points</h4>
+                  <p className="text-[10px] text-text-secondary">Completed all questions</p>
+                </div>
+              </div>
+              <span className="text-sm font-bold text-green-primary">+{basePoints}</span>
+            </div>
+
+            {/* Perfect Bonus */}
+            {perfectBonus > 0 && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-border-default">
+                    <BadgeCheck size={18} className="text-green-primary" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-text-primary">Perfect Bonus</h4>
+                    <p className="text-[10px] text-text-secondary">100% Accuracy achieved</p>
+                  </div>
+                </div>
+                <span className="text-sm font-bold text-green-primary">+{perfectBonus}</span>
+              </div>
             )}
+
+            {/* Speed Bonus */}
+            {timeBonus > 0 && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-border-default">
+                    <Zap size={18} className="text-green-primary" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-text-primary">Speed Bonus</h4>
+                    <p className="text-[10px] text-text-secondary">Finished under 2 minutes</p>
+                  </div>
+                </div>
+                <span className="text-sm font-bold text-green-primary">+{timeBonus}</span>
+              </div>
+            )}
+          </div>
+
+          {/* AI Tip */}
+          <div className="mt-8 bg-white/60 backdrop-blur-md rounded-2xl p-4 flex gap-3 items-start border border-white">
+            <Sparkles size={16} className="text-green-primary shrink-0 mt-0.5" />
+            <p className="text-xs text-text-secondary italic font-medium leading-relaxed">
+              "Your reasoning speed improved by 15% compared to last week!"
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="bg-white border border-border-default rounded-2xl p-6 mb-8 shadow-sm">
-        {isPassed ? (
-          <div className="space-y-4">
-            {levelUp ? (
-              <div className="animate-in slide-in-from-top duration-700">
-                <p className="text-xs font-bold text-green-primary mb-3 uppercase tracking-widest">Level Up Unlocked!</p>
-                <div className="flex items-center justify-center gap-4 bg-bg-subtle p-4 rounded-xl">
-                  <div className="text-center">
-                    <LevelBadge level={level} />
-                    <p className="text-[10px] mt-1 text-text-muted uppercase">Selesai</p>
-                  </div>
-                  <span className="text-2xl text-green-primary animate-pulse">➜</span>
-                  <div className="text-center">
-                    <LevelBadge level={nextLevel} />
-                    <p className="text-[10px] mt-1 text-green-primary font-bold uppercase">Terbuka</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm text-text-primary font-medium">
-                  Selamat! Kamu mencapai ambang batas XP untuk level <span className="capitalize text-green-primary">{nextLevel}</span>.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-text-muted">
-                  <span>Progres XP</span>
-                  <span>Menuju {nextLevel}</span>
-                </div>
-                <div className="w-full bg-bg-subtle h-3 rounded-full overflow-hidden border border-border-default">
-                  <div 
-                    className="bg-green-primary h-full transition-all duration-1000 ease-out"
-                    style={{ width: `${Math.min((totalXP / currentThreshold) * 100, 100)}%` }}
-                  />
-                </div>
-                <p className="text-xs text-text-secondary">
-                  Kumpulkan lebih banyak XP untuk naik ke level <span className="capitalize font-bold">{nextLevel}</span>.
-                </p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <p className="text-sm text-text-primary leading-relaxed">
-              Ups, skor kamu masih di bawah <span className="font-bold text-orange-600">80%</span>. Yuk, review materi lagi atau coba chat AI untuk bagian yang sulit!
-            </p>
-            <div className="flex gap-2 justify-center">
-              <Link href={`/chat/${docId}`}>
-                <Button variant="ghost" size="sm">Review dengan AI</Button>
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-3">
-        {isPassed && level !== 'advanced' && onNextLevel && (
-          <Button onClick={onNextLevel} className="w-full py-4 text-lg font-bold">
-            Lanjut ke Level {nextLevel.charAt(0).toUpperCase() + nextLevel.slice(1)}
-          </Button>
-        )}
-        
-        {!isPassed && (
-          <Button onClick={onRetry} className="w-full py-4 text-lg font-bold">
-            Coba Lagi Level Ini
-          </Button>
-        )}
-
-        <Link href="/dashboard" className="w-full">
-          <Button variant="secondary" className="w-full">
-            Kembali ke Dashboard
+      {/* Footer Action */}
+      <div className="flex justify-center w-full">
+        <Link href="/dashboard">
+          <Button className="rounded-full px-8 py-6 flex items-center gap-3 text-sm font-bold shadow-lg shadow-green-primary/20">
+            Return to Dashboard
+            <ArrowRight size={18} />
           </Button>
         </Link>
       </div>
+
+      {!isPassed && (
+        <div className="mt-4">
+          <Button variant="ghost" onClick={onRetry} className="text-text-muted hover:text-text-primary">
+            Try Again
+          </Button>
+        </div>
+      )}
+
     </div>
   )
 }

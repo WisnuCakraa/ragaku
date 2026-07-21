@@ -4,9 +4,7 @@ const client = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY!,
 })
 
-// Urutan: kualitas tertinggi yang tersedia & quota cukup duluan
 const MODEL_PRIORITY = [
-  'gemini-2.5-flash-lite-preview-06-17',
   'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
   'gemini-2.0-flash-lite',
@@ -33,11 +31,10 @@ export async function generateChatCompletion(
       parts: [{ text: m.content }],
     }));
 
-  // Loop untuk mencoba model satu per satu sesuai prioritas
   for (const modelName of MODEL_PRIORITY) {
     try {
-      // Log ini akan membantumu melihat model mana yang sedang bekerja di terminal server Next.js
-      console.log(`🚀 Mencoba model: ${modelName}...`);
+      // This log helps you see which model is currently working in the Next.js server terminal
+      console.log(`🚀 Trying model: ${modelName}...`);
 
       const result = await client.models.generateContent({
         model: modelName,
@@ -53,18 +50,16 @@ export async function generateChatCompletion(
 
       if (!text) throw new Error("Empty response from Gemini");
 
-      console.log(`✅ Berhasil menggunakan: ${modelName}`);
-      return text; // Jika berhasil, langsung kembalikan teks dan keluar dari loop
+      console.log(`✅ Successfully used: ${modelName}`);
+      return text;
 
-    } catch (error: any) {
-      const errorMessage = error.message || String(error);
-      console.warn(`⚠️ Gagal pada ${modelName}: ${errorMessage.substring(0, 100)}...`);
-
-      // Jika error, loop akan 'continue' (otomatis lanjut) mencoba model berikutnya di array
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn(`⚠️ Failed on ${modelName}: ${errorMessage.substring(0, 100)}...`);
     }
   }
 
-  // Jika kode sampai di titik ini, berarti keempat model Google di atas gagal/habis kuota semua
-  console.error('❌ Semua model Gemini kehabisan kuota atau mengalami error.');
+  // If the execution reaches this point, it means all Google models have failed or exhausted their quota
+  console.error('❌ All Gemini models have run out of quota or encountered an error.');
   throw new Error("All Google AI models failed or hit quota.");
 }
