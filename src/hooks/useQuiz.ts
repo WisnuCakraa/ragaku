@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { QuizQuestion, QuizLevel } from '@/types'
@@ -5,6 +7,14 @@ import { smartMatch } from '@/lib/rag/quiz-utils'
 
 const QUIZ_TIME_LIMIT = 120
 const BONUS_TIME_THRESHOLD = 90
+
+/** Calculates XP for an essay question based on score + Mastery Bonus */
+function calcEssayXP(essayScore: number): number {
+  let bonus = 0
+  if (essayScore >= 95) bonus = 25
+  else if (essayScore >= 80) bonus = 15
+  return essayScore + bonus
+}
 
 export const useQuiz = () => {
   const router = useRouter()
@@ -17,40 +27,44 @@ export const useQuiz = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [levelUp, setLevelUp] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
+
   // Gamification states
   const [timeLeft, setTimeLeft] = useState(QUIZ_TIME_LIMIT)
   const [xpEarned, setXpEarned] = useState(0)
   const [timeBonus, setTimeBonus] = useState(0)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
 
+  // Essay-specific states
+  const [isGradingEssay, setIsGradingEssay] = useState(false)
+  const [currentEssayScore, setCurrentEssayScore] = useState<number | undefined>(undefined)
+  const [currentEssayFeedback, setCurrentEssayFeedback] = useState<string | undefined>(undefined)
+
+  // Keep a mutable ref to questions so saveResult can read latest values
+  const questionsRef = useRef<QuizQuestion[]>([])
   useEffect(() => {
-    if (questions.length > 0 && !isFinished && !isLoading) {
+    questionsRef.current = questions
+  }, [questions])
+
+  useEffect(() => {
+    const isEssayQuiz = questions.some((q) => q.type === 'essay')
+    
+    // Disable timer completely for essay quizzes so student can write without timeout
+    if (questions.length > 0 && !isFinished && !isLoading && !isEssayQuiz) {
       timerRef.current = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
             clearInterval(timerRef.current!)
             setIsFinished(true)
-            // Manual trigger save result if timeout
             return 0
           }
           return prev - 1
         })
       }, 1000)
     }
-
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
     }
-  }, [questions.length, isFinished, isLoading])
-
-  // Save result when time runs out
-  useEffect(() => {
-    if (isFinished && timeLeft === 0 && questions.length > 0) {
-      // Find docId and level from elsewhere or pass them
-      // For now, we rely on the component calling nextQuestion or handleTimeout
-    }
-  }, [isFinished, timeLeft, questions.length])
+  }, [questions, isFinished, isLoading])
 
   const generateQuiz = async (docId: string, level: QuizLevel) => {
     setIsLoading(true)
@@ -65,13 +79,13 @@ export const useQuiz = () => {
     setTimeLeft(QUIZ_TIME_LIMIT)
     setXpEarned(0)
     setTimeBonus(0)
+    setCurrentEssayScore(undefined)
+    setCurrentEssayFeedback(undefined)
 
     try {
       const response = await fetch('/api/quiz/generate', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ docId, level }),
       })
 
@@ -91,18 +105,74 @@ export const useQuiz = () => {
     }
   }
 
-  const answerQuestion = (answer: string) => {
-    if (isAnswered) return
-    
-    setSelectedAnswer(answer)
-    setIsAnswered(true)
-    
-    if (smartMatch(answer, questions[currentIndex].answer, questions[currentIndex].options)) {
-      setScore((prev) => prev + 1)
+  const answerQuestion = async (answer: string) => {
+    if (isAnswered || isGradingEssay) return
+
+    const currentQuestion = questions[currentIndex]
+
+    if (currentQuestion.type === 'essay') {
+      setIsGradingEssay(true)
+      setSelectedAnswer(answer)
+
+      try {
+        const res = await fetch('/api/quiz/grade-essay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: currentQuestion.question,
+            studentAnswer: answer,
+            scoringRubric: currentQuestion.scoringRubric ?? [],
+            keyPoints: currentQuestion.keyPoints ?? [],
+          }),
+        })
+
+        if (!res.ok) throw new Error('Grading API error')
+
+        const { score: essayScore, feedback, criteriaBreakdown } = await res.json()
+
+        setQuestions((prev) => {
+          const updated = [...prev]
+          updated[currentIndex] = {
+            ...updated[currentIndex],
+            studentAnswer: answer,
+            essayScore,
+            essayFeedback: feedback,
+            criteriaBreakdown,
+          }
+          return updated
+        })
+
+        setCurrentEssayScore(essayScore)
+        setCurrentEssayFeedback(feedback)
+        setScore((prev) => prev + calcEssayXP(essayScore))
+      } catch (err) {
+        console.error('Essay grading failed:', err)
+        setCurrentEssayFeedback('Maaf, penilaian esai gagal. Kamu tetap dapat melanjutkan kuis.')
+        setQuestions((prev) => {
+          const updated = [...prev]
+          updated[currentIndex] = { ...updated[currentIndex], essayScore: 0 }
+          return updated
+        })
+      } finally {
+        setIsAnswered(true)
+        setIsGradingEssay(false)
+      }
+    } else {
+      setSelectedAnswer(answer)
+      setIsAnswered(true)
+      setCurrentEssayScore(undefined)
+      setCurrentEssayFeedback(undefined)
+
+      if (smartMatch(answer, currentQuestion.answer ?? '', currentQuestion.options ?? [])) {
+        setScore((prev) => prev + 1)
+      }
     }
   }
 
   const nextQuestion = (docId: string, level: QuizLevel) => {
+    setCurrentEssayScore(undefined)
+    setCurrentEssayFeedback(undefined)
+
     if (currentIndex < questions.length - 1) {
       setCurrentIndex((prev) => prev + 1)
       setSelectedAnswer(null)
@@ -115,32 +185,40 @@ export const useQuiz = () => {
   }
 
   const saveResult = async (docId: string, level: QuizLevel) => {
-    const finalScore = Math.round((score / questions.length) * 100)
-    
-    // Calculate XP
-    let baseXP = score * 50
-    if (score === questions.length && questions.length > 0) {
-      baseXP += 50 // Perfect score bonus
+    const latestQuestions = questionsRef.current
+    const isEssayQuiz = latestQuestions.some((q) => q.type === 'essay')
+
+    let baseXP = 0
+    let finalScore = 0
+
+    if (isEssayQuiz) {
+      baseXP = score
+      const totalEssayScore = latestQuestions.reduce((sum, q) => sum + (q.essayScore ?? 0), 0)
+      finalScore = latestQuestions.length > 0 ? Math.round(totalEssayScore / latestQuestions.length) : 0
+    } else {
+      finalScore = Math.round((score / latestQuestions.length) * 100)
+      baseXP = score * 50
+      if (score === latestQuestions.length && latestQuestions.length > 0) {
+        baseXP += 50
+      }
     }
-    
-    const bonus = (timeLeft >= BONUS_TIME_THRESHOLD && score > 0) ? 20 : 0
+
+    const bonus = (!isEssayQuiz && timeLeft >= BONUS_TIME_THRESHOLD && score > 0) ? 20 : 0
     const totalXP = baseXP + bonus
-    
+
     setXpEarned(baseXP)
     setTimeBonus(bonus)
 
     try {
       const response = await fetch('/api/quiz/save', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           docId,
           level,
           score: finalScore,
           xpEarned: totalXP,
-          questions,
+          questions: latestQuestions,
         }),
       })
 
@@ -167,6 +245,8 @@ export const useQuiz = () => {
     setTimeLeft(QUIZ_TIME_LIMIT)
     setXpEarned(0)
     setTimeBonus(0)
+    setCurrentEssayScore(undefined)
+    setCurrentEssayFeedback(undefined)
   }
 
   const handleTimeout = (docId: string, level: QuizLevel) => {
@@ -188,10 +268,13 @@ export const useQuiz = () => {
     timeLeft,
     xpEarned,
     timeBonus,
+    isGradingEssay,
+    currentEssayScore,
+    currentEssayFeedback,
     generateQuiz,
     answerQuestion,
     nextQuestion,
     resetQuiz,
-    handleTimeout
+    handleTimeout,
   }
 }

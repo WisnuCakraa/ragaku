@@ -39,6 +39,9 @@ export default function QuizPage({ params }: QuizPageProps) {
     timeLeft,
     xpEarned,
     timeBonus,
+    isGradingEssay,
+    currentEssayScore,
+    currentEssayFeedback,
     generateQuiz,
     answerQuestion,
     nextQuestion,
@@ -268,6 +271,9 @@ export default function QuizPage({ params }: QuizPageProps) {
                 onNext={() => nextQuestion(docId, selectedLevel)}
                 selectedAnswer={selectedAnswer}
                 isAnswered={isAnswered}
+                isGradingEssay={isGradingEssay}
+                essayScore={currentEssayScore}
+                essayFeedback={currentEssayFeedback}
               />
             ) : null}
           </div>

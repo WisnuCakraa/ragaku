@@ -1,5 +1,7 @@
 import React from 'react'
 import { ChatMessage as ChatMessageType } from '@/types'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 interface ChatMessageProps {
   message: ChatMessageType
@@ -11,13 +13,35 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
   return (
     <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} mb-4`}>
       <div
-        className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm shadow-sm ${
+        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-sm ${
           isUser
             ? 'bg-green-primary text-white rounded-tr-none'
             : 'bg-white text-text-primary border border-border-default rounded-tl-none'
         }`}
       >
-        <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+        {isUser ? (
+          <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+        ) : (
+          <div className="space-y-2 leading-relaxed text-text-primary">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+                ul: ({ children }) => <ul className="list-disc pl-5 mb-2 space-y-1">{children}</ul>,
+                ol: ({ children }) => <ol className="list-decimal pl-5 mb-2 space-y-1">{children}</ol>,
+                li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                strong: ({ children }) => <strong className="font-semibold text-text-primary">{children}</strong>,
+                code: ({ children }) => (
+                  <code className="bg-bg-subtle text-text-primary px-1.5 py-0.5 rounded text-xs font-mono border border-border-default">
+                    {children}
+                  </code>
+                ),
+              }}
+            >
+              {message.content}
+            </ReactMarkdown>
+          </div>
+        )}
         
         {!isUser && message.source_pages && message.source_pages.length > 0 && (
           <div className="mt-2 pt-2 border-t border-border-default/50 flex flex-wrap gap-1">

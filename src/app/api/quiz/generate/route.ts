@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateChatCompletion } from '@/lib/ai'
 import { createAdminClient } from '@/lib/supabase/server'
 import { buildQuizPrompt } from '@/lib/prompts/quiz'
-import { QuizLevel } from '@/types'
+import { QuizLevel, QuizQuestion } from '@/types'
 
 export async function POST(req: NextRequest) {
   try {
-    const { docId, level } = await req.json()
+    const { docId, level, subject, count = 5, maxEssayCount = 2 } = await req.json()
 
     if (!docId || !level) {
       return NextResponse.json({ error: 'Missing docId or level' }, { status: 400 })
@@ -32,23 +32,59 @@ export async function POST(req: NextRequest) {
 
     // 3. Generate Quiz with Retry Logic
     let attempts = 0
-    let questions = null
+    let questions: QuizQuestion[] | null = null
 
     while (attempts < 2) {
       try {
-        const prompt = buildQuizPrompt(context, level as QuizLevel)
-        
-        // console.log('--- START ---')
-        // console.log(prompt)
-        // console.log('--- END ---')
+        const prompt = buildQuizPrompt(
+          context,
+          level as QuizLevel,
+          count,
+          subject,
+          maxEssayCount
+        )
+
         const content = await generateChatCompletion(
           [{ role: 'user', content: prompt }],
           { temperature: 0.7, jsonMode: true }
         )
         const parsed = JSON.parse(content || '{}')
-        
+
         if (parsed.questions && Array.isArray(parsed.questions)) {
-          questions = parsed.questions
+          // Normalize questions to maintain backward & forward compatibility
+          questions = parsed.questions.map((q: QuizQuestion) => {
+            const normalized = { ...q }
+
+            if (normalized.type === 'multiple_choice' || !normalized.type) {
+              normalized.type = 'multiple_choice'
+              
+              // Handle answerIndex <-> answer string sync
+              if (normalized.options && Array.isArray(normalized.options)) {
+                if (typeof normalized.answerIndex === 'number' && normalized.options[normalized.answerIndex]) {
+                  normalized.answer = normalized.options[normalized.answerIndex]
+                } else if (normalized.answer && typeof normalized.answer === 'string') {
+                  const idx = normalized.options.indexOf(normalized.answer)
+                  if (idx !== -1) normalized.answerIndex = idx
+                }
+              }
+            } else if (normalized.type === 'essay') {
+              // Handle scoringRubric <-> keyPoints sync for backward compatibility
+              if (normalized.scoringRubric && Array.isArray(normalized.scoringRubric)) {
+                normalized.keyPoints = normalized.scoringRubric.map(
+                  (r) => `${r.criterion} (Bobot: ${r.weight}%)`
+                )
+              } else if (normalized.keyPoints && Array.isArray(normalized.keyPoints)) {
+                const defaultWeight = Math.floor(100 / normalized.keyPoints.length)
+                normalized.scoringRubric = normalized.keyPoints.map((point) => ({
+                  criterion: point,
+                  weight: defaultWeight,
+                }))
+              }
+            }
+
+            return normalized
+          })
+
           break
         }
       } catch (err) {

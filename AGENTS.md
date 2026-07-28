@@ -168,7 +168,41 @@ useEffect(() => {
 
 ---
 
-## 7. Specific things you must NOT do
+## 7. AI Provider & Fallback Pattern
+
+Ragaku does **not** use a single LLM provider. The AI layer is abstracted in `src/lib/ai.ts`, which wraps both **Google AI (Gemini)** and **Groq (LLaMA 3.3 70B)** behind one unified API.
+
+> ⚠️ Note: `PRD.md §1` names Groq as the LLM, but the actual runtime implementation uses **Google AI as primary** with **Groq as the fallback**. Always trust `src/lib/ai.ts` as the source of truth for provider behavior.
+
+**Key rules:**
+- **Always call `generateChatCompletion()` from `@/lib/ai`** — never import `groq.ts` or `google-ai.ts` directly inside route handlers or components.
+- The active provider is chosen via the `AI_PROVIDER` env var (`'google'` or `'groq'`). **Default is `'google'`** if the variable is unset.
+- **Fallback chain:**
+  - When `AI_PROVIDER='google'` and the request fails (error or quota), `ai.ts` automatically retries **once** with Groq before throwing.
+  - When `AI_PROVIDER='groq'`, there is **no** fallback — the error is thrown directly.
+- **Function signature:**
+  ```ts
+  generateChatCompletion(
+    messages: { role: 'user' | 'assistant' | 'system'; content: string }[],
+    options?: { temperature?: number; jsonMode?: boolean }
+  ): Promise<string>
+  ```
+  - `temperature` defaults to `0.3` if not provided.
+  - `jsonMode: true` forces a JSON object response format (used by quiz generation, essay grading, etc.).
+
+**Environment variables:**
+- `AI_PROVIDER` — `'google'` (default) or `'groq'`. Server-side only; do **not** prefix with `NEXT_PUBLIC_`.
+- `GOOGLE_API_KEY` — required for Google AI (server only).
+- `GROQ_API_KEY` — required for Groq (server only).
+
+**Do NOT:**
+- ❌ Hardcode a provider choice inside a route handler — always go through `ai.ts`.
+- ❌ Assume Groq is the only provider, or that Google AI is only used for essay grading — both providers are general-purpose LLM backends.
+- ❌ Bypass the fallback abstraction by calling `lib/groq.ts` or `lib/google-ai.ts` directly, unless you are editing `lib/ai.ts` itself.
+
+---
+
+## 8. Specific things you must NOT do
 
 These rules exist because they have caused bugs in this project before:
 
@@ -185,7 +219,7 @@ These rules exist because they have caused bugs in this project before:
 
 ---
 
-## 8. Before submitting any change
+## 9. Before submitting any change
 
 Run through this checklist mentally before finishing any task:
 
@@ -209,7 +243,7 @@ Run through this checklist mentally before finishing any task:
 
 ---
 
-## 9. When in doubt
+## 10. When in doubt
 
 If you are unsure whether something is allowed:
 

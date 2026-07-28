@@ -1,0 +1,4 @@
+# Mandatory Instructions
+Every time you start a conversation or receive a new task, you MUST use the `read_file` tool to read the contents of the `AGENTS.md` file located in the root directory of this project.
+
+Treat all rules, constraints, and context within `AGENTS.md` as your absolute guidelines before executing any terminal commands, writing code, or refactoring the system architecture.
