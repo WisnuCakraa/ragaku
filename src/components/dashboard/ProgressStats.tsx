@@ -9,7 +9,7 @@ interface ProgressStatsProps {
   totalXp?: number // Replace streak with XP based on new design
 }
 
-const ProgressStats: React.FC<ProgressStatsProps> = ({ totalDocs, totalQuiz, avgScore, totalXp = 4850 }) => {
+const ProgressStats: React.FC<ProgressStatsProps> = ({ totalDocs, totalQuiz, avgScore, totalXp = 0 }) => {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10">
       {/* Total Docs */}

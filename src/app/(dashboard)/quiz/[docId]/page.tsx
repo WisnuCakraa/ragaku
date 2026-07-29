@@ -13,6 +13,7 @@ import { LeagueCard } from '@/components/molecules/LeagueCard'
 import { GeneratingQuizLoader } from '@/components/organisms/GeneratingQuizLoader'
 import Button from '@/components/ui/Button'
 import { Document, UserProgress, QuizLevel } from '@/types'
+import { getXpProgressInTier, getTierXpRange, XP_THRESHOLDS } from '@/lib/xp'
 
 interface QuizPageProps {
   params: Promise<{ docId: string }>
@@ -196,8 +197,8 @@ export default function QuizPage({ params }: QuizPageProps) {
                 isLocked={isLevelLocked('beginner')}
                 title="Bronze League"
                 description="The foundation. Perfect for beginners starting their journey."
-                currentXp={progress?.current_level === 'beginner' ? progress?.xp || 0 : (progress?.current_level === 'intermediate' || progress?.current_level === 'advanced' ? 500 : 0)}
-                targetXp={500}
+                currentXp={getXpProgressInTier(progress?.xp || 0, 'beginner')}
+                targetXp={getTierXpRange('beginner')}
                 onClick={() => setSelectedLevel('beginner')}
               />
               <LeagueCard
@@ -206,9 +207,9 @@ export default function QuizPage({ params }: QuizPageProps) {
                 isLocked={isLevelLocked('intermediate')}
                 title="Silver League"
                 description="The intermediate tier. Perfect for growing experts."
-                currentXp={progress?.current_level === 'intermediate' ? (progress?.xp || 0) - 500 : (progress?.current_level === 'advanced' ? 500 : 0)}
-                targetXp={500}
-                requiredXp={600}
+                currentXp={getXpProgressInTier(progress?.xp || 0, 'intermediate')}
+                targetXp={getTierXpRange('intermediate')}
+                requiredXp={XP_THRESHOLDS.intermediate.min}
                 onClick={() => setSelectedLevel('intermediate')}
               />
               <LeagueCard
@@ -217,9 +218,9 @@ export default function QuizPage({ params }: QuizPageProps) {
                 isLocked={isLevelLocked('advanced')}
                 title="Gold League"
                 description="The advanced tier. Perfect for true fundamentals."
-                currentXp={progress?.current_level === 'advanced' ? (progress?.xp || 0) - 1000 : 0}
-                targetXp={1200}
-                requiredXp={1200}
+                currentXp={getXpProgressInTier(progress?.xp || 0, 'advanced')}
+                targetXp={getTierXpRange('advanced')}
+                requiredXp={XP_THRESHOLDS.advanced.min}
                 onClick={() => setSelectedLevel('advanced')}
               />
             </div>

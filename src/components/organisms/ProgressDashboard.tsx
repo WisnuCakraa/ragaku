@@ -17,13 +17,7 @@ import {
   PolarAngleAxis,
 } from 'recharts'
 import { QuizLevel } from '@/types'
-
-// Map levels to UI labels
-const tierLabels: Record<string, string> = {
-  beginner: 'Bronze',
-  intermediate: 'Silver',
-  advanced: 'Gold'
-}
+import { XP_THRESHOLDS, getTierLabel } from '@/lib/xp'
 
 interface ProgressDashboardProps {
   stats: {
@@ -45,21 +39,21 @@ export function ProgressDashboard({
   currentLevel,
   currentXP,
 }: ProgressDashboardProps) {
-  // Mock target calculation
-  const targetXP = currentLevel === 'advanced' ? 3000 : currentLevel === 'intermediate' ? 1200 : 500
+  // Target XP for the current tier (display cap).
+  const targetXP = XP_THRESHOLDS[currentLevel].max
   const progressPercent = Math.min((currentXP / targetXP) * 100, 100)
-  
-  // UI text based on level
-  let targetTier = 'Silver I'
-  if (currentLevel === 'intermediate') targetTier = 'Gold I'
-  if (currentLevel === 'advanced') targetTier = 'Max Level'
 
-  const tierLabel = tierLabels[currentLevel] || 'Bronze'
-  const currentTierFull = `${tierLabel} III` // Mocking subclass for UI
+  // Tier labels derived from the current level (no hardcoded sub-labels).
+  const tierLabel = getTierLabel(currentLevel)
+  const currentTierFull = tierLabel
+  const nextTierLabel =
+    currentLevel === 'beginner' ? getTierLabel('intermediate') :
+      currentLevel === 'intermediate' ? getTierLabel('advanced') :
+        'Max Level'
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 animate-in fade-in duration-500">
-      
+
       {/* 1. Header Section */}
       <div className="flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center">
         <div className="flex-1">
@@ -75,11 +69,10 @@ export function ProgressDashboard({
               <div>
                 <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">Current Tier</p>
                 <div className="flex items-center gap-2">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                    currentLevel === 'beginner' ? 'bg-bronze-bg text-bronze-text' : 
-                    currentLevel === 'intermediate' ? 'bg-silver-bg text-silver-text' : 
-                    'bg-gold-bg text-gold-text'
-                  }`}>
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${currentLevel === 'beginner' ? 'bg-bronze-bg text-bronze-text' :
+                    currentLevel === 'intermediate' ? 'bg-silver-bg text-silver-text' :
+                      'bg-gold-bg text-gold-text'
+                    }`}>
                     <Trophy size={12} />
                   </div>
                   <span className="font-bold text-text-primary">{currentTierFull}</span>
@@ -95,21 +88,23 @@ export function ProgressDashboard({
                 <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">Target</p>
                 <div className="inline-flex items-center gap-1.5 bg-gold-bg text-gold-text px-3 py-1 rounded-full text-xs font-bold border border-gold-border">
                   <Trophy size={12} />
-                  {targetTier}
+                  {nextTierLabel}
                 </div>
               </div>
             </div>
 
             <div className="w-full h-3 bg-border-subtle rounded-full overflow-hidden mb-2">
-              <div 
+              <div
                 className="h-full bg-green-primary rounded-full transition-all duration-1000 ease-out"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
-            
+
             <p className="text-xs text-text-secondary font-medium flex items-center gap-1">
               <Sparkles size={12} className="text-green-primary" />
-              Hanya butuh {Math.max(targetXP - currentXP, 0)} XP lagi untuk naik ke {targetTier.split(' ')[0]}!
+              {currentLevel === 'advanced'
+                ? 'Kamu telah mencapai tier tertinggi!'
+                : `Hanya butuh ${Math.max(targetXP - currentXP, 0)} XP lagi untuk naik ke ${nextTierLabel}!`}
             </p>
           </div>
         </div>
@@ -151,36 +146,36 @@ export function ProgressDashboard({
             <h3 className="text-lg font-bold text-text-primary">Tren Skor Kuis</h3>
             <span className="bg-bg-base px-3 py-1 rounded-full text-xs font-bold text-text-secondary border border-border-subtle">Mingguan</span>
           </div>
-          
+
           <div className="flex-1 min-h-[250px] w-full">
             {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: -20 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />
-                  <XAxis 
-                    dataKey="date" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }} 
+                  <XAxis
+                    dataKey="date"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
                     dy={10}
                   />
-                  <YAxis 
-                    domain={[0, 100]} 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }} 
+                  <YAxis
+                    domain={[0, 100]}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
                   />
                   <Tooltip
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', backgroundColor: 'var(--color-bg-surface)', color: 'var(--color-text-primary)', fontWeight: 'bold' }}
                     itemStyle={{ color: 'var(--color-green-primary)' }}
                   />
-                  <Line 
-                    type="monotone" 
-                    dataKey="score" 
-                    stroke="var(--color-green-primary)" 
-                    strokeWidth={4} 
-                    dot={{ fill: 'var(--color-green-primary)', strokeWidth: 2, r: 6, stroke: 'var(--color-bg-surface)' }} 
-                    activeDot={{ r: 8, strokeWidth: 0 }} 
+                  <Line
+                    type="monotone"
+                    dataKey="score"
+                    stroke="var(--color-green-primary)"
+                    strokeWidth={4}
+                    dot={{ fill: 'var(--color-green-primary)', strokeWidth: 2, r: 6, stroke: 'var(--color-bg-surface)' }}
+                    activeDot={{ r: 8, strokeWidth: 0 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -195,14 +190,14 @@ export function ProgressDashboard({
         {/* Right: Radar Chart (1/3 width) */}
         <div className="bg-bg-surface p-6 md:p-8 rounded-3xl border border-border-subtle shadow-sm flex flex-col">
           <h3 className="text-lg font-bold text-text-primary mb-4 text-center">Taksonomi Bloom</h3>
-          
+
           <div className="flex-1 w-full flex items-center justify-center -mt-4">
             <ResponsiveContainer width="100%" height={260}>
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                 <PolarGrid stroke="var(--color-border-subtle)" />
-                <PolarAngleAxis 
-                  dataKey="subject" 
-                  tick={{ fill: 'var(--color-text-secondary)', fontSize: 10, fontWeight: 500 }} 
+                <PolarAngleAxis
+                  dataKey="subject"
+                  tick={{ fill: 'var(--color-text-secondary)', fontSize: 10, fontWeight: 500 }}
                 />
                 <Radar
                   name="Penguasaan"
@@ -214,37 +209,6 @@ export function ProgressDashboard({
                 />
               </RadarChart>
             </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. AI Insights Card */}
-      <div className="bg-ai-bg p-6 md:p-8 rounded-3xl border-l-8 border-ai-accent shadow-sm flex flex-col md:flex-row gap-6 items-center relative overflow-hidden">
-        
-        {/* Background decorative icon */}
-        <div className="absolute -right-6 -bottom-10 opacity-5 pointer-events-none text-ai-accent">
-          <Sparkles size={200} />
-        </div>
-
-        <div className="w-14 h-14 rounded-full bg-bg-surface flex items-center justify-center shrink-0 shadow-sm border border-ai-border z-10">
-          <Sparkles className="text-ai-text" size={28} />
-        </div>
-        
-        <div className="flex-1 z-10">
-          <h3 className="text-xl font-bold text-ai-text mb-2 flex items-center gap-2">
-            AI Weakness Analysis
-          </h3>
-          <p className="text-ai-text text-sm md:text-base leading-relaxed max-w-4xl">
-            Berdasarkan evaluasi RAG pada <strong>Modul Web Programming</strong>, kamu perlu meningkatkan pemahaman di area <span className="bg-ai-accent text-bg-surface px-2 py-0.5 rounded font-bold text-xs">Menganalisis (C4)</span>, khususnya pada materi <em>React Hooks</em> dan <em>Lifecycle Methods</em>.
-          </p>
-          
-          <div className="mt-4 flex gap-3">
-            <button className="bg-bg-surface text-ai-text px-4 py-2 rounded-full text-xs font-bold border border-ai-border shadow-sm hover:bg-ai-bg/50 transition-colors">
-              Pelajari Materi Rekomendasi
-            </button>
-            <button className="bg-ai-accent text-bg-surface px-4 py-2 rounded-full text-xs font-bold shadow-sm hover:bg-ai-text-muted transition-colors">
-              Mulai Kuis Ulang
-            </button>
           </div>
         </div>
       </div>

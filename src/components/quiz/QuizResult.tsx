@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { ArrowUpCircle, BookOpen, BadgeCheck, Zap, Sparkles, ArrowRight } from 'lucide-react'
 import { QuizLevel } from '@/types'
+import { XP_THRESHOLDS } from '@/lib/xp'
 import Button from '../ui/Button'
 
 interface QuizResultProps {
@@ -28,20 +29,16 @@ const QuizResult: React.FC<QuizResultProps> = ({
   const isPassed = score >= 80
   const totalXP = xpEarned + timeBonus
 
-  const thresholds = {
-    beginner: 500,
-    intermediate: 1200,
-    advanced: 2000
-  }
-  const currentThreshold = thresholds[level]
-  
+  // Target XP for this tier — the cap for the rank progression bar.
+  const currentThreshold = XP_THRESHOLDS[level].max
+
   // Base points computation (mock based on score for UI)
   const basePoints = xpEarned > 50 ? xpEarned - 50 : xpEarned
   const perfectBonus = score === 100 ? 50 : 0
 
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[70vh] py-10 animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
-      
+
       {/* Header section */}
       <div className="text-center mb-10 flex flex-col items-center">
         {isPassed && (
@@ -52,16 +49,16 @@ const QuizResult: React.FC<QuizResultProps> = ({
             </span>
           </div>
         )}
-        
-        <h1 
+
+        <h1
           className="text-6xl md:text-7xl font-extrabold text-text-primary tracking-tight mb-4"
           style={{ fontFamily: 'Be Vietnam Pro', letterSpacing: '-0.02em' }}
         >
           {isPassed ? (levelUp ? 'LEVEL UP!' : 'GREAT JOB!') : 'KEEP TRYING!'}
         </h1>
-        
+
         <p className="text-text-secondary text-lg max-w-lg mx-auto">
-          {isPassed 
+          {isPassed
             ? <>You&apos;ve mastered the <span className="font-bold text-green-primary capitalize">{level}</span> module with flying colors.</>
             : <>Review the material again and you&apos;ll get it next time.</>
           }
@@ -70,7 +67,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
 
       {/* Cards section */}
       <div className="flex flex-col md:flex-row gap-6 w-full mb-12 items-stretch">
-        
+
         {/* Left Card: Final Score */}
         <div className="flex-1 bg-white rounded-[2rem] p-8 shadow-xl shadow-green-primary/5 border border-border-default flex flex-col justify-center">
           <div className="text-center mb-8">
@@ -90,14 +87,14 @@ const QuizResult: React.FC<QuizResultProps> = ({
                 {totalXP} / {currentThreshold} XP
               </span>
             </div>
-            
+
             <div className="h-3 bg-bg-tint rounded-full overflow-hidden mb-3">
-              <div 
+              <div
                 className="h-full bg-green-primary rounded-full transition-all duration-1000 ease-out"
                 style={{ width: `${Math.min((totalXP / currentThreshold) * 100, 100)}%` }}
               />
             </div>
-            
+
             <div className="flex justify-between items-center">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
                 {level === 'beginner' ? 'Beginner I' : level === 'intermediate' ? 'Intermediate I' : 'Advanced I'}
@@ -112,7 +109,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
         {/* Right Card: Performance Bonus */}
         <div className="flex-1 bg-bg-subtle rounded-[2rem] p-8 border border-border-subtle flex flex-col">
           <h3 className="text-lg font-bold text-text-primary mb-6">Performance Bonus</h3>
-          
+
           <div className="space-y-5 mb-auto">
             {/* Base Points */}
             <div className="flex items-center justify-between">

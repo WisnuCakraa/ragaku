@@ -2,7 +2,7 @@ import React from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { ProgressDashboard } from '@/components/organisms/ProgressDashboard'
-import { QuizLevel } from '@/types'
+import { getLevelFromXp } from '@/lib/xp'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,21 +60,13 @@ export default async function ProgressPage() {
       date: new Date(h.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })
     }))
 
-  // 5. Mock Radar Data for Bloom's Taxonomy
-  const radarData = [
-    { subject: 'Mengingat', A: 90, fullMark: 100 },
-    { subject: 'Memahami', A: 85, fullMark: 100 },
-    { subject: 'Mengaplikasikan', A: 75, fullMark: 100 },
-    { subject: 'Menganalisis', A: 60, fullMark: 100 },
-    { subject: 'Mengevaluasi', A: 70, fullMark: 100 },
-    { subject: 'Mencipta', A: 50, fullMark: 100 },
-  ]
+  // 5. Radar Data — Bloom's Taxonomy (empty until a data source exists)
+  // TODO: Populate from quiz_history once Bloom level tags are stored per question.
+  const radarData: { subject: string; A: number; fullMark: number }[] = []
 
-  // 6. Aggregate XP
+  // 6. Aggregate XP & compute level via shared helper
   const currentXP = allProgress?.reduce((acc, curr) => acc + (curr.xp || 0), 0) || 0
-  let currentLevel = 'beginner'
-  if (currentXP >= 500) currentLevel = 'intermediate'
-  if (currentXP >= 1200) currentLevel = 'advanced'
+  const currentLevel = getLevelFromXp(currentXP)
 
   return (
     <div className="bg-bg-base min-h-screen">
@@ -83,7 +75,7 @@ export default async function ProgressPage() {
         chartData={chartData}
         radarData={radarData}
         currentXP={currentXP}
-        currentLevel={currentLevel as QuizLevel}
+        currentLevel={currentLevel}
       />
     </div>
   )

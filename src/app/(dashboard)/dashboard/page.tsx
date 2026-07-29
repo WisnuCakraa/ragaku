@@ -5,6 +5,7 @@ import ProgressStats from '@/components/dashboard/ProgressStats'
 import RecentKnowledgeBases from '@/components/organisms/RecentKnowledgeBases'
 import IngestCard from '@/components/organisms/IngestCard'
 import Image from 'next/image'
+import { getLevelFromXp, getTierTitle } from '@/lib/xp'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +24,7 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false })
 
   // 2. Fetch Progress
-  const { data: progressData, error: progressError } = await supabase
+  const { data: progressData } = await supabase
     .from('user_progress')
     .select('*')
 
@@ -38,9 +39,10 @@ export default async function DashboardPage() {
     ? progressData.reduce((acc, curr) => acc + curr.avg_score, 0) / progressData.length
     : 0
 
-  // 4. Calculate Level (Mock logic for now based on stats)
-  const currentLevel = 14
-  const currentTitle = "Elite Learner"
+  // 4. Compute level, title & total XP from real aggregation
+  const totalXp = progressData?.reduce((acc, curr) => acc + (curr.xp || 0), 0) || 0
+  const currentLevel = getLevelFromXp(totalXp)
+  const currentTitle = getTierTitle(currentLevel)
 
   return (
     <div className="flex flex-col gap-10">
@@ -51,7 +53,7 @@ export default async function DashboardPage() {
             Welcome back, {user.email?.split('@')[0]}
           </h1>
           <p className="text-sm font-medium text-text-secondary">
-            Your learning sanctuary is ready for today&apos;s focus session.
+            Your learning sanctuary is ready for your focus session today.
           </p>
         </div>
 
@@ -69,10 +71,10 @@ export default async function DashboardPage() {
           </div>
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest">
-              LEVEL {currentLevel}
-            </span>
-            <span className="text-sm font-bold text-green-primary">
               {currentTitle}
+            </span>
+            <span className="text-sm font-bold text-green-primary capitalize">
+              {currentLevel} Tier
             </span>
           </div>
         </div>
@@ -84,7 +86,7 @@ export default async function DashboardPage() {
           totalDocs={totalDocs}
           totalQuiz={totalQuiz}
           avgScore={avgScore}
-          totalXp={4850}
+          totalXp={totalXp}
         />
       </section>
 
