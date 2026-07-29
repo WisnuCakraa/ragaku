@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useCallback } from 'react'
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react'
 import { X, CheckCircle2, AlertCircle, AlertTriangle, Info } from 'lucide-react'
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info'
@@ -15,20 +15,22 @@ export interface ToastItem {
   position?: ToastPosition
 }
 
-interface ToastOptions {
+export interface ToastOptions {
   title?: string
   duration?: number
   position?: ToastPosition
 }
 
+type ToastFn = {
+  (message: string, type?: ToastType, options?: ToastOptions): void
+  success: (message: string, options?: ToastOptions) => void
+  error: (message: string, options?: ToastOptions) => void
+  warning: (message: string, options?: ToastOptions) => void
+  info: (message: string, options?: ToastOptions) => void
+}
+
 interface ToastContextType {
-  toast: {
-    (message: string, type?: ToastType, options?: ToastOptions): void
-    success: (message: string, options?: ToastOptions) => void
-    error: (message: string, options?: ToastOptions) => void
-    warning: (message: string, options?: ToastOptions) => void
-    info: (message: string, options?: ToastOptions) => void
-  }
+  toast: ToastFn
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined)
@@ -61,29 +63,22 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [removeToast]
   )
 
-  // Construct the legacy-compatible + dot-notation toast function
-  const toastAction = useCallback(
-    (message: string, type?: ToastType, options?: ToastOptions) => {
-      addToast(message, type, options)
-    },
-    [addToast]
-  ) as any
-
-  // Attach dot-notation helpers
-  toastAction.success = useCallback(
-    (message: string, options?: ToastOptions) => addToast(message, 'success', options),
-    [addToast]
-  )
-  toastAction.error = useCallback(
-    (message: string, options?: ToastOptions) => addToast(message, 'error', options),
-    [addToast]
-  )
-  toastAction.warning = useCallback(
-    (message: string, options?: ToastOptions) => addToast(message, 'warning', options),
-    [addToast]
-  )
-  toastAction.info = useCallback(
-    (message: string, options?: ToastOptions) => addToast(message, 'info', options),
+  // Build a stable toast action object via Object.assign (no mutation statements, no `any`).
+  // Object.assign returns a new object in a single expression, satisfying the
+  // react-hooks/immutable-value ESLint rule.
+  const toastAction = useMemo<ToastFn>(
+    () =>
+      Object.assign(
+        (message: string, type?: ToastType, options?: ToastOptions) => {
+          addToast(message, type, options)
+        },
+        {
+          success: (message: string, options?: ToastOptions) => addToast(message, 'success', options),
+          error: (message: string, options?: ToastOptions) => addToast(message, 'error', options),
+          warning: (message: string, options?: ToastOptions) => addToast(message, 'warning', options),
+          info: (message: string, options?: ToastOptions) => addToast(message, 'info', options),
+        }
+      ) as ToastFn,
     [addToast]
   )
 

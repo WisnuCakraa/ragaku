@@ -10,12 +10,16 @@
 - **Review Pembelajaran**: Tinjau kembali jawaban kuis beserta penjelasan mendalam dari AI.
 
 ## 🛠️ Tech Stack
-- **Framework**: [Next.js 15+](https://nextjs.org/) (App Router)
-- **Bahasa**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Framework**: [Next.js 15+](https://nextjs.org/) (App Router, Turbopack)
+- **Bahasa**: [TypeScript](https://www.typescriptlang.org/) (strict)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) (`@theme` di `globals.css`)
 - **Database & Auth**: [Supabase](https://supabase.com/) (PostgreSQL + pgvector)
-- **AI Model**: [LLaMA 3.3 70B via Groq](https://groq.com/)
-- **Embeddings**: [HuggingFace (paraphrase-multilingual-MiniLM-L12-v2)](https://huggingface.co/)
+- **AI Model**: Google Gemini (primary) dengan strategi **multi-model cascading** untuk High Availability:
+  - Tier 1–3 (intra-provider): `gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-2.0-flash-lite`
+  - Tier 4 (cross-provider fallback): [LLaMA 3.3 70B via Groq](https://groq.com/)
+- **Embeddings**: [HuggingFace `BAAI/bge-m3`](https://huggingface.co/BAAI/bge-m3) (1024 dim, multilingual)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Package manager**: Yarn
 - **Deployment**: [Vercel](https://vercel.com/)
 
 ## 🚀 Memulai (Setup Lokal)
@@ -33,7 +37,13 @@ Salin `.env.local.example` menjadi `.env.local` dan lengkapi datanya:
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+
+# AI Provider (Google primary + Groq fallback)
+AI_PROVIDER=google
+GOOGLE_GENERATIVE_AI_API_KEY=your_google_api_key
 GROQ_API_KEY=your_groq_api_key
+
+# Embeddings
 HUGGINGFACE_API_KEY=your_huggingface_api_key
 ```
 
@@ -51,7 +61,10 @@ Buka `http://localhost:3000` di browsermu.
 
 ## 📝 Catatan Penting
 - Pastikan ekstensi `vector` sudah aktif di database Supabase kamu (sudah termasuk dalam migrasi init).
-- Aplikasi ini menggunakan **Groq API** untuk kecepatan ekstra dalam pengolahan bahasa alami.
+- Aplikasi menggunakan **strategi multi-model cascading** untuk High Availability:
+  - Google Gemini sebagai provider utama (cascade intra-provider).
+  - Groq (LLaMA 3.3 70B) sebagai fallback cross-provider otomatis saat seluruh model Google gagal/quota habis.
+- Ekstraksi teks PDF dilakukan **per halaman** sehingga referensi nomor halaman pada Chat AI akurat.
 
 ## 📂 Struktur Proyek
 - `src/app`: Routing dan halaman aplikasi.

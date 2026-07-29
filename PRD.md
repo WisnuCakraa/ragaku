@@ -27,8 +27,8 @@
 | Styling | Tailwind CSS v4 (`@theme` di `globals.css`) |
 | Database | Supabase (PostgreSQL + pgvector extension) |
 | Auth | Supabase Auth (email/password) |
-| AI Model | LLaMA 3.3 70B via Groq API |
-| Embeddings | HuggingFace `paraphrase-multilingual-MiniLM-L12-v2` (1024 dim) |
+| AI Model | Google Gemini (primary, multi-model cascade) + Groq LLaMA 3.3 70B (fallback) |
+| Embeddings | HuggingFace `BAAI/bge-m3` (1024 dim, multilingual) |
 | Storage | Supabase Storage bucket `documents` |
 | Icons | Lucide React **saja** |
 | Package manager | Yarn |
@@ -415,10 +415,12 @@ interface ChatMessage { id, role: 'user'|'assistant', content, source_pages? }
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | URL project Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Anon key Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Service role untuk API routes |
-| `GROQ_API_KEY` | Server only | API key Groq (LLaMA) |
-| `HUGGINGFACE_API_KEY` | Server only | API key HuggingFace (embeddings) |
+| `AI_PROVIDER` | Server only | `'google'` (default) atau `'groq'` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Server only | API key Google AI (Gemini) |
+| `GROQ_API_KEY` | Server only | API key Groq (LLaMA fallback) |
+| `HUGGINGFACE_API_KEY` | Server only | API key HuggingFace (embeddings bge-m3) |
 
-> ❌ Variabel server-only (`SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `HUGGINGFACE_API_KEY`) tidak boleh diawali `NEXT_PUBLIC_`. Tidak boleh diakses dari client component.
+> ❌ Variabel server-only (`SUPABASE_SERVICE_ROLE_KEY`, `AI_PROVIDER`, `GOOGLE_GENERATIVE_AI_API_KEY`, `GROQ_API_KEY`, `HUGGINGFACE_API_KEY`) tidak boleh diawali `NEXT_PUBLIC_`. Tidak boleh diakses dari client component.
 
 ---
 

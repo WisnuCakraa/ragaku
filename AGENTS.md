@@ -192,7 +192,7 @@ Ragaku does **not** use a single LLM provider. The AI layer is abstracted in `sr
 
 **Environment variables:**
 - `AI_PROVIDER` — `'google'` (default) or `'groq'`. Server-side only; do **not** prefix with `NEXT_PUBLIC_`.
-- `GOOGLE_API_KEY` — required for Google AI (server only).
+- `GOOGLE_GENERATIVE_AI_API_KEY` — required for Google AI (server only).
 - `GROQ_API_KEY` — required for Groq (server only).
 
 **Do NOT:**
