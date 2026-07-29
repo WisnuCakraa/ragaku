@@ -1,7 +1,7 @@
 'use client'
 
-import React from 'react'
-import Image from 'next/image'
+// import React from 'react'
+// import Image from 'next/image'
 import { Flame, FileText, Target, TrendingUp, Sparkles, Trophy } from 'lucide-react'
 import {
   LineChart,
@@ -11,10 +11,10 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Radar,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
+  // Radar,
+  // RadarChart,
+  // PolarGrid,
+  // PolarAngleAxis,
 } from 'recharts'
 import { QuizLevel } from '@/types'
 import { XP_THRESHOLDS, getTierLabel } from '@/lib/xp'
@@ -35,7 +35,7 @@ interface ProgressDashboardProps {
 export function ProgressDashboard({
   stats,
   chartData,
-  radarData,
+  // radarData,
   currentLevel,
   currentXP,
 }: ProgressDashboardProps) {
@@ -110,14 +110,14 @@ export function ProgressDashboard({
         </div>
 
         {/* Mascot placeholder */}
-        <div className="w-full lg:w-64 shrink-0 bg-bg-brand-soft rounded-3xl aspect-square flex items-center justify-center overflow-hidden relative shadow-sm border border-border-default">
+        {/* <div className="w-full lg:w-64 shrink-0 bg-bg-brand-soft rounded-3xl aspect-square flex items-center justify-center overflow-hidden relative shadow-sm border border-border-default">
           <Image
             src="https://placehold.co/400x400/D4F0DF/1E9E52?text=AI+Mascot"
             alt="AI Mascot"
             fill
             className="object-cover"
           />
-        </div>
+        </div> */}
       </div>
 
       {/* 2. Top Metrics Cards */}
@@ -139,7 +139,7 @@ export function ProgressDashboard({
       </div>
 
       {/* 3. Analytics Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
         {/* Left: Line Chart (2/3 width) */}
         <div className="lg:col-span-2 bg-bg-surface p-6 md:p-8 rounded-3xl border border-border-subtle shadow-sm flex flex-col">
           <div className="flex justify-between items-center mb-8">
@@ -188,7 +188,7 @@ export function ProgressDashboard({
         </div>
 
         {/* Right: Radar Chart (1/3 width) */}
-        <div className="bg-bg-surface p-6 md:p-8 rounded-3xl border border-border-subtle shadow-sm flex flex-col">
+        {/* <div className="bg-bg-surface p-6 md:p-8 rounded-3xl border border-border-subtle shadow-sm flex flex-col">
           <h3 className="text-lg font-bold text-text-primary mb-4 text-center">Taksonomi Bloom</h3>
 
           <div className="flex-1 w-full flex items-center justify-center -mt-4">
@@ -210,7 +210,7 @@ export function ProgressDashboard({
               </RadarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </div> */}
       </div>
 
     </div>

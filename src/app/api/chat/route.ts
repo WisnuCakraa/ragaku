@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateChatCompletion } from '@/lib/ai'
 import { retrieveRelevantChunks } from '@/lib/rag/retriever'
 import { buildChatSystemPrompt, buildChatUserPrompt } from '@/lib/prompts/chat'
+import { checkQuery } from '@/lib/gatekeeper'
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,6 +10,16 @@ export async function POST(req: NextRequest) {
 
     if (!docId || !question) {
       return NextResponse.json({ error: 'Missing docId or question' }, { status: 400 })
+    }
+
+    // 0. GateKeeper — block prompt injection attempts (zero cost, zero latency)
+    const gatekeeperResult = checkQuery(question)
+    if (gatekeeperResult.blocked) {
+      return NextResponse.json({
+        answer: gatekeeperResult.message,
+        source_pages: [],
+        blocked: true,
+      })
     }
 
     // 1. Retrieve Context (top-8 chunks for richer context)

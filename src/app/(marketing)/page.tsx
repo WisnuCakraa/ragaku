@@ -90,7 +90,7 @@ export default function LandingPage() {
           </div>
 
           <div className="flex-1 flex justify-center lg:justify-end">
-            <div className="relative glass-card rounded-[2.5rem] p-8 max-w-[440px] w-full">
+            <div className="relative glass-card rounded-[2.5rem] p-8 max-w-110 w-full">
               <Image
                 src="/ragaku_hero.png"
                 alt="ragaku hero illustration"
