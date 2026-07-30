@@ -2,7 +2,6 @@ import React from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { ProgressDashboard } from '@/components/organisms/ProgressDashboard'
-import { getLevelFromXp } from '@/lib/xp'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +13,7 @@ export default async function ProgressPage() {
     redirect('/login')
   }
 
-  // 1. Fetch History with Documents
+  // 1. Fetch History with Documents (raw — filtering happens on client)
   const { data: history, error: historyError } = await supabase
     .from('quiz_history')
     .select(`
@@ -25,7 +24,7 @@ export default async function ProgressPage() {
     `)
     .order('created_at', { ascending: false })
 
-  // 2. Fetch All Progress
+  // 2. Fetch All Progress with Documents
   const { data: allProgress, error: progressError } = await supabase
     .from('user_progress')
     .select(`
@@ -39,43 +38,11 @@ export default async function ProgressPage() {
     console.error('Error fetching progress data:', historyError || progressError)
   }
 
-  // 3. Aggregate Overall Stats
-  const totalDocs = allProgress?.length || 0
-  const totalQuiz = history?.length || 0
-  const avgScore = allProgress?.length
-    ? allProgress.reduce((acc, curr) => acc + curr.avg_score, 0) / allProgress.length
-    : 0
-  const streak = allProgress?.length
-    ? Math.max(...allProgress.map(p => p.streak))
-    : 0
-
-  const stats = { totalDocs, totalQuiz, avgScore, streak }
-
-  // 4. Score Chart Data (Last 10 Quizzes)
-  const chartData = (history || [])
-    .slice(0, 10)
-    .reverse()
-    .map(h => ({
-      score: h.score,
-      date: new Date(h.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })
-    }))
-
-  // 5. Radar Data — Bloom's Taxonomy (empty until a data source exists)
-  // TODO: Populate from quiz_history once Bloom level tags are stored per question.
-  const radarData: { subject: string; A: number; fullMark: number }[] = []
-
-  // 6. Aggregate XP & compute level via shared helper
-  const currentXP = allProgress?.reduce((acc, curr) => acc + (curr.xp || 0), 0) || 0
-  const currentLevel = getLevelFromXp(currentXP)
-
   return (
     <div className="bg-bg-base min-h-screen">
       <ProgressDashboard
-        stats={stats}
-        chartData={chartData}
-        radarData={radarData}
-        currentXP={currentXP}
-        currentLevel={currentLevel}
+        history={history || []}
+        progress={allProgress || []}
       />
     </div>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useRef } from 'react'
+import { FileText } from 'lucide-react'
 import Card from '../ui/Card'
 
 interface DropZoneProps {
@@ -78,7 +79,9 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
         disabled={disabled}
       />
 
-      <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">📄</div>
+      <div className="w-16 h-16 mx-auto mb-4 text-green-primary group-hover:scale-110 transition-transform">
+        <FileText size={48} className="w-full h-full" />
+      </div>
       <h3 className="heading-3 mb-2">Pilih File PDF Materi</h3>
       <p className="text-text-secondary mb-4">
         Drag & drop file di sini, atau klik untuk memilih dari komputer

@@ -4,7 +4,7 @@ import React, { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ChevronLeft, Sparkles, Star } from 'lucide-react'
+import { ChevronLeft, Sparkles, Star, AlertTriangle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useQuiz } from '@/hooks/useQuiz'
 import QuizCard from '@/components/quiz/QuizCard'
@@ -114,6 +114,7 @@ export default function QuizPage({ params }: QuizPageProps) {
   useEffect(() => {
     let interval: NodeJS.Timeout
     if (isLoading) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoadingStep(0)
       interval = setInterval(() => {
         setLoadingStep((s) => Math.min(s + 1, 2))
@@ -232,7 +233,7 @@ export default function QuizPage({ params }: QuizPageProps) {
                 loading={isLoading}
                 className="px-10 py-5 text-lg font-bold rounded-full shadow-lg shadow-green-primary/20 mb-3"
               >
-                Start Quiz Session 🚀
+                Start Quiz Session
               </Button>
               <p className="text-text-muted text-sm font-medium">
                 Ready to boost your score? Jump right in!
@@ -246,7 +247,7 @@ export default function QuizPage({ params }: QuizPageProps) {
           <div className="py-4">
             {error ? (
               <div className="text-center py-20">
-                <div className="text-5xl mb-4">⚠️</div>
+                <AlertTriangle size={48} className="text-red-500 mx-auto mb-4" />
                 <h2 className="text-xl font-bold text-red-600 mb-2">Gagal Membuat Kuis</h2>
                 <p className="text-text-secondary mb-8">{error}</p>
                 <Button onClick={handleRetrySameLevel}>Coba Lagi</Button>
