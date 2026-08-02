@@ -2,7 +2,6 @@
 
 import React, { useState, useRef } from 'react'
 import { FileText } from 'lucide-react'
-import Card from '../ui/Card'
 
 interface DropZoneProps {
   onFileSelect: (file: File) => void
@@ -66,7 +65,7 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
       onClick={handleClick}
       className={`
         relative border-2 border-dashed rounded-2xl p-12 text-center transition-all cursor-pointer
-        ${isDragOver ? 'border-green-primary bg-blue-50 scale-[1.01]' : 'border-border-strong bg-white hover:bg-bg-subtle'}
+        ${isDragOver ? 'border-green-primary bg-green-soft scale-[1.01]' : 'border-border-strong bg-bg-surface hover:bg-bg-subtle'}
         ${disabled ? 'opacity-50 cursor-not-allowed border-border-default' : ''}
       `}
     >
@@ -86,7 +85,7 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
       <p className="text-text-secondary mb-4">
         Drag & drop file di sini, atau klik untuk memilih dari komputer
       </p>
-      <div className="text-xs text-text-muted mt-4 p-2 bg-gray-50 rounded-lg inline-block">
+      <div className="text-xs text-text-muted mt-4 p-2 bg-bg-subtle rounded-lg inline-block">
         Maksimal 10MB • Format PDF
       </div>
 

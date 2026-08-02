@@ -10,7 +10,7 @@ export interface QuizHistoryItem {
   user_id: string
   level: string
   score: number
-  questions: any
+  questions: unknown
   created_at: string
   documents: {
     title: string
@@ -38,8 +38,9 @@ export const useProgress = () => {
 
       if (fetchError) throw fetchError
       return data as QuizHistoryItem[]
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Terjadi kesalahan.'
+      setError(message)
       return []
     } finally {
       setLoading(false)
@@ -61,8 +62,9 @@ export const useProgress = () => {
 
       if (fetchError) throw fetchError
       return data as (UserProgress & { documents: { title: string } })[]
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Terjadi kesalahan.'
+      setError(message)
       return []
     } finally {
       setLoading(false)
@@ -81,8 +83,9 @@ export const useProgress = () => {
 
       if (fetchError && fetchError.code !== 'PGRST116') throw fetchError
       return data as UserProgress | null
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Terjadi kesalahan.'
+      setError(message)
       return null
     } finally {
       setLoading(false)

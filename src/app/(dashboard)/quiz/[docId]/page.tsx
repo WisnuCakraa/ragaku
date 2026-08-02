@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 import React, { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
@@ -91,14 +91,6 @@ export default function QuizPage({ params }: QuizPageProps) {
     setView('quiz')
   }
 
-  const handleNextLevel = async () => {
-    const nextLevel = selectedLevel === 'beginner' ? 'intermediate' : 'advanced'
-    setSelectedLevel(nextLevel)
-    resetQuiz()
-    await generateQuiz(docId, nextLevel)
-    setView('quiz')
-  }
-
   const handleRetrySameLevel = async () => {
     resetQuiz()
     await generateQuiz(docId, selectedLevel)
@@ -163,14 +155,14 @@ export default function QuizPage({ params }: QuizPageProps) {
 
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-green-primary flex items-center justify-center">
-                  <Sparkles size={16} className="text-white" />
+                  <Sparkles size={16} className="text-bg-base" />
                 </div>
                 <span className="font-vietnam font-bold text-xl tracking-tight text-text-primary">RAGAKU</span>
               </div>
 
               <div className="flex items-center gap-3 bg-bg-surface px-4 py-2 rounded-full shadow-sm border border-border-subtle self-end sm:self-auto">
-                <div className="w-6 h-6 rounded-full bg-pink-100 flex items-center justify-center">
-                  <Star size={12} className="text-pink-500 fill-pink-500" />
+                <div className="w-6 h-6 rounded-full bg-warning-bg flex items-center justify-center">
+                  <Star size={12} className="text-warning-text fill-warning-text" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[9px] font-bold text-text-muted uppercase tracking-widest leading-none">Total XP</span>
@@ -247,8 +239,8 @@ export default function QuizPage({ params }: QuizPageProps) {
           <div className="py-4">
             {error ? (
               <div className="text-center py-20">
-                <AlertTriangle size={48} className="text-red-500 mx-auto mb-4" />
-                <h2 className="text-xl font-bold text-red-600 mb-2">Gagal Membuat Kuis</h2>
+                <AlertTriangle size={48} className="text-danger-text mx-auto mb-4" />
+                <h2 className="text-xl font-bold text-danger-text mb-2">Gagal Membuat Kuis</h2>
                 <p className="text-text-secondary mb-8">{error}</p>
                 <Button onClick={handleRetrySameLevel}>Coba Lagi</Button>
               </div>
@@ -260,8 +252,6 @@ export default function QuizPage({ params }: QuizPageProps) {
                 xpEarned={xpEarned}
                 timeBonus={timeBonus}
                 onRetry={handleRetrySameLevel}
-                onNextLevel={handleNextLevel}
-                docId={docId}
               />
             ) : questions.length > 0 ? (
               <QuizCard

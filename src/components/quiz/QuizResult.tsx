@@ -12,8 +12,6 @@ interface QuizResultProps {
   xpEarned: number
   timeBonus: number
   onRetry: () => void
-  onNextLevel?: () => void
-  docId: string
 }
 
 const QuizResult: React.FC<QuizResultProps> = ({
@@ -23,8 +21,6 @@ const QuizResult: React.FC<QuizResultProps> = ({
   xpEarned,
   timeBonus,
   onRetry,
-  onNextLevel,
-  docId,
 }) => {
   const isPassed = score >= 80
   const totalXP = xpEarned + timeBonus
@@ -69,7 +65,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
       <div className="flex flex-col md:flex-row gap-6 w-full mb-12 items-stretch">
 
         {/* Left Card: Final Score */}
-        <div className="flex-1 bg-white rounded-[2rem] p-8 shadow-xl shadow-green-primary/5 border border-border-default flex flex-col justify-center">
+        <div className="flex-1 bg-bg-surface rounded-[2rem] p-8 shadow-xl shadow-green-primary/5 border border-border-default flex flex-col justify-center">
           <div className="text-center mb-8">
             <h3 className="text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Final Score</h3>
             <div className="flex items-baseline justify-center gap-1">
@@ -114,7 +110,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
             {/* Base Points */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-border-default">
+                <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
                   <BookOpen size={18} className="text-green-primary" />
                 </div>
                 <div>
@@ -129,7 +125,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
             {perfectBonus > 0 && (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-border-default">
+                  <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
                     <BadgeCheck size={18} className="text-green-primary" />
                   </div>
                   <div>
@@ -145,7 +141,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
             {timeBonus > 0 && (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-border-default">
+                  <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
                     <Zap size={18} className="text-green-primary" />
                   </div>
                   <div>
@@ -159,10 +155,10 @@ const QuizResult: React.FC<QuizResultProps> = ({
           </div>
 
           {/* AI Tip */}
-          <div className="mt-8 bg-white/60 backdrop-blur-md rounded-2xl p-4 flex gap-3 items-start border border-white">
+          <div className="mt-8 bg-bg-surface/60 backdrop-blur-md rounded-2xl p-4 flex gap-3 items-start border border-border-subtle">
             <Sparkles size={16} className="text-green-primary shrink-0 mt-0.5" />
             <p className="text-xs text-text-secondary italic font-medium leading-relaxed">
-              "Your reasoning speed improved by 15% compared to last week!"
+              &ldquo;Your reasoning speed improved by 15% compared to last week!&rdquo;
             </p>
           </div>
         </div>
