@@ -22,7 +22,7 @@ const QuizOption: React.FC<QuizOptionProps> = ({
   onClick,
   disabled,
 }) => {
-  let bgColor = 'bg-white'
+  let bgColor = 'bg-bg-surface'
   let borderColor = 'border-border-default'
   let textColor = 'text-text-primary'
   let Icon = Circle
@@ -58,10 +58,10 @@ const QuizOption: React.FC<QuizOptionProps> = ({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-full text-left px-6 py-5 rounded-4xl border-2 transition-all duration-300 ${bgColor} ${borderColor} ${textColor} ${!disabled ? 'hover:border-green-primary/50 hover:bg-bg-subtle' : ''
+      className={`w-full text-left px-4 sm:px-6 py-4 sm:py-5 rounded-3xl sm:rounded-4xl border-2 transition-all duration-300 ${bgColor} ${borderColor} ${textColor} ${!disabled ? 'hover:border-green-primary/50 hover:bg-bg-subtle' : ''
         } font-bold relative overflow-hidden group flex items-center justify-between shadow-sm`}
     >
-      <div className="text-lg flex-1 mr-4">
+      <div className="text-base sm:text-lg flex-1 mr-3 sm:mr-4">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
@@ -80,12 +80,12 @@ const QuizOption: React.FC<QuizOptionProps> = ({
       </div>
 
       <div
-        className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isCorrect ? 'bg-success-text text-white' :
-          isWrong ? 'bg-danger-text text-white' :
+        className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center shrink-0 ${isCorrect ? 'bg-success-text text-bg-base' :
+          isWrong ? 'bg-danger-text text-bg-base' :
             'border-2 border-border-default text-transparent'
           }`}
       >
-        <Icon size={14} className={isCorrect || isWrong ? 'text-white' : 'text-transparent'} strokeWidth={3} />
+        <Icon size={12} className={isCorrect || isWrong ? 'text-bg-base' : 'text-transparent'} strokeWidth={3} />
       </div>
     </button>
   )

@@ -3,6 +3,7 @@ import { generateChatCompletion } from '@/lib/ai'
 import { retrieveRelevantChunks } from '@/lib/rag/retriever'
 import { buildChatSystemPrompt, buildChatUserPrompt } from '@/lib/prompts/chat'
 import { checkQuery } from '@/lib/gatekeeper'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,6 +11,13 @@ export async function POST(req: NextRequest) {
 
     if (!docId || !question) {
       return NextResponse.json({ error: 'Missing docId or question' }, { status: 400 })
+    }
+
+    // Auth check — dapatkan user dari sesi
+    const authClient = await createClient()
+    const { data: { user } } = await authClient.auth.getUser()
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     // 0. GateKeeper — block prompt injection attempts (zero cost, zero latency)
@@ -41,6 +49,30 @@ export async function POST(req: NextRequest) {
 
     // 3. Call AI
     const answer = await generateChatCompletion(messages)
+
+    // 4. Persist chat history ke DB (admin client bypass RLS)
+    //    Simpan pesan user + AI bersamaan; kalau gagal, chat tetap berfungsi.
+    try {
+      const admin = createAdminClient()
+      await admin.from('chat_messages').insert([
+        {
+          user_id: user.id,
+          doc_id: docId,
+          role: 'user',
+          content: question,
+        },
+        {
+          user_id: user.id,
+          doc_id: docId,
+          role: 'assistant',
+          content: answer,
+          source_pages: sourcePages,
+        },
+      ])
+    } catch (persistError) {
+      // Jangan gagalkan response hanya karena gagal simpan history
+      console.error('Failed to persist chat messages:', persistError)
+    }
 
     return NextResponse.json({
       answer,

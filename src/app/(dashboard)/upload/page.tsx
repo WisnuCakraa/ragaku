@@ -152,7 +152,7 @@ export default function UploadPage() {
                 : 'Materi sudah masuk ke database. Kamu sekarang bisa mulai Chat atau mengerjakan Quiz.'
               }
             </p>
-            <Link href="/dashboard">
+            <Link className='flex justify-center' href="/dashboard">
               <Button className="w-full sm:w-auto px-10">Lihat Dashboard</Button>
             </Link>
           </div>

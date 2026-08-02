@@ -120,7 +120,7 @@ export function ProgressDashboard({ history, progress }: ProgressDashboardProps)
       {/* 1. Header Section */}
       <div className="flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center">
         <div className="flex-1">
-          <h1 className="text-3xl font-extrabold text-text-primary font-vietnam tracking-tight mb-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary font-vietnam tracking-tight mb-2">
             Progress Belajar Saya
           </h1>
           <p className="text-text-secondary text-base mb-8">
@@ -192,10 +192,10 @@ export function ProgressDashboard({ history, progress }: ProgressDashboardProps)
       {/* 2. Top Metrics Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {[
-          { label: 'Streak Saat Ini', value: `${stats.streak} Hari`, icon: Flame, iconColor: 'text-orange-500', bg: 'bg-bg-surface' },
-          { label: 'Dokumen Diproses', value: `${stats.totalDocs} PDF`, icon: FileText, iconColor: 'text-blue-500', bg: 'bg-bg-surface' },
+          { label: 'Streak Saat Ini', value: `${stats.streak} Hari`, icon: Flame, iconColor: 'text-warning-text', bg: 'bg-bg-surface' },
+          { label: 'Dokumen Diproses', value: `${stats.totalDocs} PDF`, icon: FileText, iconColor: 'text-info-text', bg: 'bg-bg-surface' },
           { label: 'Kuis Diselesaikan', value: `${stats.totalQuiz} Kuis`, icon: Target, iconColor: 'text-green-primary', bg: 'bg-bg-surface' },
-          { label: 'Rata-rata Skor', value: `${Math.round(stats.avgScore)}%`, icon: TrendingUp, iconColor: 'text-purple-500', bg: 'bg-bg-surface' },
+          { label: 'Rata-rata Skor', value: `${Math.round(stats.avgScore)}%`, icon: TrendingUp, iconColor: 'text-ai-accent', bg: 'bg-bg-surface' },
         ].map((stat, idx) => (
           <div key={idx} className={`${stat.bg} p-6 rounded-3xl border border-border-subtle shadow-sm flex flex-col justify-center`}>
             <div className="w-10 h-10 rounded-full bg-bg-base flex items-center justify-center mb-4 border border-border-subtle">

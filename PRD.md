@@ -1,4 +1,5 @@
 # PRD.md — Ragaku Product Requirements Document
+# you can see PRD_V2_Roadmap.md for more details V2
 
 > **Untuk AI Agent**: Baca dokumen ini sebelum mengerjakan fitur apapun. PRD ini adalah sumber kebenaran tentang **apa** yang harus dibangun, sedangkan `DESIGN.md` mendefinisikan **bagaimana** tampilan visualnya. Keduanya wajib dibaca sebelum membuat perubahan.
 
@@ -107,10 +108,22 @@ app/
 | `current_level` | text | Level kuis aktif: `beginner` / `intermediate` / `advanced` |
 | `total_quiz` | int | Jumlah kuis yang sudah dikerjakan |
 | `avg_score` | float | Rata-rata skor |
-| `xp` | int | Total XP yang dimiliki untuk dokumen ini |
+| `xp` | int | Total XP kuis yang dimiliki untuk dokumen ini (menentukan level) |
+| `flashcard_xp` | int | Total XP dari Flashcard (terpisah, tidak menaikkan level kuis) |
 | `streak` | int | Streak belajar harian |
 | `last_activity` | date | Tanggal terakhir aktivitas |
 | UNIQUE | `(user_id, doc_id)` | Satu record per user per dokumen |
+
+### Tabel `chat_messages`
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | uuid (PK) | Auto-generated |
+| `user_id` | uuid (FK → auth.users) | Pengguna |
+| `doc_id` | uuid (FK → documents) | Dokumen yang sedang dibahas |
+| `role` | text | `'user'` atau `'assistant'` |
+| `content` | text | Isi pesan |
+| `source_pages` | int[] | Nomor halaman sumber (untuk pesan AI) |
+| `created_at` | timestamptz | Waktu pesan dikirim |
 
 > ❌ Jangan membuat tabel baru tanpa membuat file migration di `supabase/migrations/`. Ikuti format penamaan: `00N_deskripsi.sql`.
 
@@ -183,7 +196,7 @@ app/
 ```
 
 **Batasan:**
-- Riwayat chat **tidak disimpan ke database** (in-memory per session saja)
+- Riwayat chat **disimpan ke database** (tabel `chat_messages`) sejak PRD V2 — lihat migration `005`. History dimuat saat user membuka halaman chat.
 - Maksimum riwayat yang dikirim ke LLM: **6 pesan terakhir** (3 pasang user-AI)
 - Jika tidak ada konteks relevan → tetap jawab, tapi informasikan bahwa jawaban mungkin di luar materi
 
@@ -225,11 +238,14 @@ app/
 | Selesai dalam ≤ 30 detik sisa | +20 XP time bonus |
 
 **Adaptive leveling:**
-- Sistem level naik/turun berdasarkan `avg_score` di `user_progress`
-- Threshold naik level: avg_score ≥ 80% selama ≥ 3 kuis berturut-turut (logika di API save)
+- Sistem level naik berdasarkan total `xp` di `user_progress` (XP-based progression)
+- Threshold naik level (lihat `src/lib/xp.ts`):
+  - Beginner → Intermediate: total XP ≥ 500
+  - Intermediate → Advanced: total XP ≥ 1200
 - Level tidak bisa turun otomatis — hanya bisa naik
+- XP hanya didapat dari mengerjakan **Kuis**. Aktivitas lain (Chat, Ringkasan, Flashcard) **tidak menambah XP kuis** — Flashcard menggunakan kolom `flashcard_xp` yang terpisah dan tidak memengaruhi level.
 
-> ⚠️ Logika adaptive leveling ada di `POST /api/quiz/save` — jangan duplikasi di frontend.
+> ⚠️ Logika adaptive leveling ada di `POST /api/quiz/save` — jangan duplikasi di frontend. Source of truth threshold ada di `src/lib/xp.ts` (`XP_THRESHOLDS`).
 
 ---
 
@@ -352,6 +368,9 @@ Fitur-fitur berikut **sengaja tidak ada** dalam Ragaku v1 (skripsi). Jangan tamb
 | Real-time collaboration | ❌ Out of scope |
 | Leaderboard antar pengguna | ❌ Out of scope |
 | Gamifikasi league (Bronze/Silver/Gold tier) | 🚧 Desain ada, implementasi opsional |
+| Riwayat chat persisten (chat history) | ✅ Masuk scope V2 (tabel `chat_messages`, migration `005`) |
+| Ringkasan materi prominent | ✅ Masuk scope V2 (quick action di halaman chat) |
+| Mode Flashcard / hafalan | ✅ Masuk scope V2 (XP terpisah di `flashcard_xp`, tidak menaikkan level kuis) |
 
 ---
 
@@ -384,7 +403,7 @@ Fitur-fitur berikut **sengaja tidak ada** dalam Ragaku v1 (skripsi). Jangan tamb
 - ❌ Mengubah struktur folder yang sudah ada
 - ❌ Mengimplementasikan fitur yang ada di "Out of Scope" (§8)
 - ❌ Mengubah struktur tabel database tanpa migration
-- ❌ Menyimpan riwayat chat ke database (chat bersifat ephemeral)
+- ✅ Riwayat chat kini disimpan ke database (tabel `chat_messages`) — lihat PRD V2 §8
 - ❌ Hardcode API keys atau secret di source code
 - ❌ Menggunakan `any` type di TypeScript kecuali sangat terpaksa dengan komentar alasan
 

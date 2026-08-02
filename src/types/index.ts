@@ -92,7 +92,10 @@ export interface UserProgress {
   current_level: QuizLevel
   total_quiz: number
   avg_score: number
+  /** Total XP dari Kuis — menentukan level kuis (threshold di src/lib/xp.ts). */
   xp: number
+  /** Total XP dari Flashcard — terpisah, TIDAK menaikkan level kuis. */
+  flashcard_xp?: number
   streak: number
   last_activity: string
 }

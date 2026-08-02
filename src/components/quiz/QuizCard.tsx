@@ -50,16 +50,16 @@ const QuizCard: React.FC<QuizCardProps> = ({
           {/* Timer + Speed Bonus: only for multiple choice */}
           {!isEssay && (
             <>
-              <div className="bg-white rounded-full px-5 py-2.5 shadow-sm border border-border-subtle flex items-center gap-3">
+              <div className="bg-bg-surface rounded-full px-5 py-2.5 shadow-sm border border-border-subtle flex items-center gap-3">
                 <Timer size={18} className="text-danger-text" strokeWidth={2.5} />
                 <span className="font-bold text-text-primary text-lg">
                   {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
                 </span>
               </div>
               {isBonusActive && (
-                <div className="bg-amber-400 rounded-full px-4 py-2.5 shadow-sm flex items-center gap-2">
-                  <Zap size={16} className="text-black fill-black" />
-                  <span className="text-xs font-bold text-black uppercase tracking-widest">Speed Bonus: 2X XP</span>
+                <div className="bg-warning-bg rounded-full px-4 py-2.5 shadow-sm flex items-center gap-2 border border-warning-border">
+                  <Zap size={16} className="text-warning-text fill-warning-text" />
+                  <span className="text-xs font-bold text-warning-text uppercase tracking-widest">Speed Bonus: 2X XP</span>
                 </div>
               )}
             </>
@@ -175,7 +175,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
               </ReactMarkdown>
             </div>
           </div>
-          <Button onClick={onNext} className="px-10 py-5 text-base font-bold shadow-lg shadow-green-primary/20 rounded-full bg-green-primary hover:bg-green-hover text-white">
+          <Button onClick={onNext} className="px-10 py-5 text-base font-bold shadow-lg shadow-green-primary/20 rounded-full bg-green-primary hover:bg-green-hover text-bg-base">
             {currentIndex < total - 1 ? 'Next Question' : 'View Results'}
           </Button>
         </div>
@@ -184,7 +184,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
       {/* Next button for essay (after grading) */}
       {isEssay && isAnswered && !isGradingEssay && (
         <div className="flex justify-end mt-6 animate-in fade-in duration-500">
-          <Button onClick={onNext} className="px-10 py-5 text-base font-bold shadow-lg shadow-green-primary/20 rounded-full bg-green-primary hover:bg-green-hover text-white">
+          <Button onClick={onNext} className="px-10 py-5 text-base font-bold shadow-lg shadow-green-primary/20 rounded-full bg-green-primary hover:bg-green-hover text-bg-base">
             {currentIndex < total - 1 ? 'Next Question' : 'View Results'}
           </Button>
         </div>

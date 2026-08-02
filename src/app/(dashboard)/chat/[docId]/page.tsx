@@ -3,6 +3,7 @@
 import React, { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useChat } from '@/hooks/useChat'
 import ChatWindow from '@/components/chat/ChatWindow'
@@ -17,7 +18,7 @@ interface ChatPageProps {
 export default function ChatPage({ params }: ChatPageProps) {
   const { docId } = use(params)
   const [document, setDocument] = useState<Document | null>(null)
-  const { messages, isLoading, error, sendMessage } = useChat()
+  const { messages, isLoading, error, sendMessage, loadHistory } = useChat()
   const router = useRouter()
   const supabase = createClient()
 
@@ -39,10 +40,17 @@ export default function ChatPage({ params }: ChatPageProps) {
     }
 
     fetchDocument()
-  }, [docId, supabase, router])
+    // Load chat history untuk dokumen ini dari DB (PRD V2: persistent chat)
+    loadHistory(docId)
+  }, [docId, supabase, router, loadHistory])
 
   const handleSend = (text: string) => {
     sendMessage(text, docId)
+  }
+
+  // Quick action: minta ringkasan materi (fitur prominent yang banyak diminta responden)
+  const handleSummary = () => {
+    sendMessage('Buatkan ringkasan materi ini secara menyeluruh dengan poin-poin penting.', docId)
   }
 
   if (!document) {
@@ -57,16 +65,15 @@ export default function ChatPage({ params }: ChatPageProps) {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] bg-bg-base">
-      <header className="bg-white border-b border-border-default px-4 py-3 flex items-center justify-between shadow-sm z-10">
+    <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden -m-4 sm:-m-6 lg:-m-8 bg-bg-base">
+      <header className="bg-bg-surface border-b border-border-default px-4 py-3 flex items-center justify-between shadow-sm z-10 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href="/dashboard"
             className="p-2 hover:bg-bg-subtle rounded-lg transition-colors text-text-muted hover:text-green-primary"
+            aria-label="Kembali ke dashboard"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-            </svg>
+            <ChevronLeft size={20} />
           </Link>
           <div className="min-w-0">
             <h1 className="text-sm font-bold text-text-primary truncate">{document.title}</h1>
@@ -77,18 +84,17 @@ export default function ChatPage({ params }: ChatPageProps) {
         <Link href={`/quiz/${docId}`}>
           <Button
             size="sm"
-            className="gap-2 bg-orange-500 hover:bg-orange-600 border-none text-white shadow-sm"
+            className="gap-2 bg-green-primary hover:bg-green-hover border-none text-bg-base shadow-sm"
           >
-            <span>Mulai Quiz</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
-            </svg>
+            <span className="hidden sm:inline">Mulai Quiz</span>
+            <span className="sm:hidden">Quiz</span>
+            <ChevronRight size={16} />
           </Button>
         </Link>
       </header>
 
       {error && (
-        <div className="bg-red-50 border-b border-red-100 px-4 py-2 text-xs text-red-600 font-medium flex items-center gap-2">
+        <div className="bg-danger-bg border-b border-danger-border px-4 py-2 text-xs text-danger-text font-medium flex items-center gap-2 shrink-0">
           <span>⚠️</span>
           <p>{error}</p>
         </div>

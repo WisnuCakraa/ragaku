@@ -49,7 +49,7 @@ export default async function DashboardPage() {
       {/* Header */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 pt-4">
         <div>
-          <h1 className="text-4xl font-extrabold text-text-primary font-vietnam mb-2">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-text-primary font-vietnam mb-2">
             Welcome back, {user.email?.split('@')[0]}
           </h1>
           <p className="text-sm font-medium text-text-secondary">
@@ -95,7 +95,9 @@ export default async function DashboardPage() {
         <div className="lg:col-span-2">
           <RecentKnowledgeBases documents={documents || []} progressData={progressData || []} />
         </div>
-        <div className="lg:col-span-1">
+        {/* IngestCard besar hanya tampil di desktop. 
+            Di mobile, tombol upload compact ada di header RecentKnowledgeBases. */}
+        <div className="hidden lg:block lg:col-span-1">
           <IngestCard />
         </div>
       </section>

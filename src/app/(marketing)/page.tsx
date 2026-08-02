@@ -123,7 +123,7 @@ export default function LandingPage() {
             {/* Feature 1: RAG PDF Chat */}
             <Reveal delay={0} className="md:col-span-2">
               <div className="h-full glass-card rounded-4xl p-8 flex flex-col sm:flex-row gap-8 items-center transition-transform hover:-translate-y-1 duration-300">
-                <div className="w-48 h-48 rounded-2xl bg-linear-to-br from-bg-subtle to-bg-bg-base p-4 shadow-inner shrink-0 relative overflow-hidden border border-border-subtle">
+                <div className="w-48 h-48 rounded-2xl bg-linear-to-br from-bg-subtle to-bg-base p-4 shadow-inner shrink-0 relative overflow-hidden border border-border-subtle">
                   <Image
                     src="/ragaku_rag.png"
                     alt="RAG PDF Chat illustration"
@@ -147,7 +147,7 @@ export default function LandingPage() {
 
             {/* Feature 2: PDF Quizzes */}
             <Reveal delay={100} className="md:col-span-1">
-              <div className="h-full rounded-4xl p-8 flex flex-col bg-bg-bg-base shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 duration-300 border border-border-subtle">
+              <div className="h-full rounded-4xl p-8 flex flex-col bg-bg-base shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 duration-300 border border-border-subtle">
                 <div className="mb-6">
                   <div className="w-12 h-12 rounded-2xl bg-bg-tint text-green-primary border border-border-subtle grid place-items-center text-2xl shadow-sm">
                     <FileInput size={20} />
@@ -165,7 +165,7 @@ export default function LandingPage() {
 
             {/* Feature 3: Progress Insights */}
             <Reveal delay={200} className="md:col-span-1">
-              <div className="h-full rounded-4xl p-8 flex flex-col bg-bg-bg-base shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 duration-300 border border-border-subtle">
+              <div className="h-full rounded-4xl p-8 flex flex-col bg-bg-base shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 duration-300 border border-border-subtle">
                 <div className="mb-6">
                   <div className="w-12 h-12 rounded-2xl bg-bg-brand-soft border border-border-subtle text-green-primary grid place-items-center text-2xl shadow-sm">
                     <ChartColumn size={20} />
@@ -206,7 +206,7 @@ export default function LandingPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3 shrink-0">
                   {[0, 1, 2, 3].map(i => (
-                    <div key={i} className={`w-10 h-10 rounded-xl flex items-center justify-center ${i % 2 === 0 ? 'bg-bg-tint border border-border-subtle text-green' : 'bg-bg-brand-soft border border-border-subtle'}`}>
+                    <div key={i} className={`w-10 h-10 rounded-xl flex items-center justify-center ${i % 2 === 0 ? 'bg-bg-tint border border-border-subtle text-green-primary' : 'bg-bg-brand-soft border border-border-subtle'}`}>
                       <Book size={20} />
                     </div>
                   ))}

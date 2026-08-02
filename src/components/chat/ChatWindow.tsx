@@ -17,7 +17,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ messages, isLoading }) => {
   }, [messages, isLoading])
 
   return (
-    <div 
+    <div
       ref={scrollRef}
       className="grow overflow-y-auto p-4 sm:p-6 space-y-2 scroll-smooth bg-bg-subtle/30"
     >
@@ -35,10 +35,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ messages, isLoading }) => {
             {messages.map((msg) => (
               <ChatMessage key={msg.id} message={msg} />
             ))}
-            
+
             {isLoading && (
               <div className="flex items-start mb-4 animate-in fade-in duration-300">
-                <div className="bg-white border border-border-default rounded-2xl rounded-tl-none px-4 py-3 shadow-sm">
+                <div className="bg-bg-surface border border-border-default rounded-2xl rounded-tl-none px-4 py-3 shadow-sm">
                   <div className="flex gap-1.5 items-center">
                     <span className="w-1.5 h-1.5 bg-green-primary/60 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
                     <span className="w-1.5 h-1.5 bg-green-primary/60 rounded-full animate-bounce [animation-delay:-0.15s]"></span>

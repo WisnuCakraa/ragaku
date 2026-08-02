@@ -1,10 +1,46 @@
-import { useState } from 'react'
+'use client'
+
+import { useState, useCallback } from 'react'
+import { createClient } from '@/lib/supabase/client'
 import { ChatMessage } from '@/types'
 
 export const useChat = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  /**
+   * Load chat history untuk dokumen tertentu dari database.
+   * Dipanggil saat halaman chat pertama kali dibuka supaya percakapan
+   * sebelumnya tetap terlihat (fitur persisten sesuai PRD V2).
+   */
+  const loadHistory = useCallback(async (docId: string) => {
+    try {
+      const supabase = createClient()
+      const { data, error: fetchError } = await supabase
+        .from('chat_messages')
+        .select('id, role, content, source_pages, created_at')
+        .eq('doc_id', docId)
+        .order('created_at', { ascending: true })
+
+      if (fetchError) {
+        console.error('Failed to load chat history:', fetchError)
+        return
+      }
+
+      if (data && data.length > 0) {
+        const history: ChatMessage[] = data.map((row) => ({
+          id: row.id,
+          role: row.role as 'user' | 'assistant',
+          content: row.content,
+          source_pages: row.source_pages ?? undefined,
+        }))
+        setMessages(history)
+      }
+    } catch (err) {
+      console.error('Load history error:', err)
+    }
+  }, [])
 
   const sendMessage = async (question: string, docId: string) => {
     if (!question.trim()) return
@@ -52,9 +88,10 @@ export const useChat = () => {
       }
 
       setMessages((prev) => [...prev, assistantMessage])
-    } catch (err: any) {
+    } catch (err) {
       console.error('Chat error:', err)
-      setError(err.message || 'Terjadi kesalahan saat menghubungi AI.')
+      const message = err instanceof Error ? err.message : 'Terjadi kesalahan saat menghubungi AI.'
+      setError(message)
     } finally {
       setIsLoading(false)
     }
@@ -71,5 +108,6 @@ export const useChat = () => {
     error,
     sendMessage,
     clearChat,
+    loadHistory,
   }
 }

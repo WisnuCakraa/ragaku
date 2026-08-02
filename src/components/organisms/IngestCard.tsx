@@ -6,14 +6,14 @@ export default function IngestCard() {
   return (
     <div className="flex flex-col items-center justify-center p-8 bg-bg-subtle border-2 border-dashed border-border-default rounded-4xl text-center h-full min-h-[360px]">
       {/* Icon Circle */}
-      <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-6">
+      <div className="w-16 h-16 bg-bg-surface rounded-full flex items-center justify-center shadow-sm mb-6">
         <CloudUpload size={28} className="text-green-primary" />
       </div>
 
       <h3 className="text-lg font-bold text-text-primary mb-3">
         Ingest New Documents
       </h3>
-      
+
       <p className="text-sm text-text-secondary max-w-[200px] mb-8 leading-relaxed">
         Drop your PDF study materials here. RAGAKU will process them for your AI tutor.
       </p>

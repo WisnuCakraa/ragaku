@@ -80,7 +80,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
   }
 
   return (
-    <div className="bg-white border-t border-border-default p-4">
+    <div className="bg-bg-surface border-t border-border-default p-4">
       <div className="max-w-4xl mx-auto">
         {/* Quick Prompt Chips */}
         <div className="flex flex-wrap gap-2 mb-3">
@@ -116,8 +116,8 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
             onClick={() => handleSend()}
             disabled={!text.trim() || disabled}
             className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all ${!text.trim() || disabled
-                ? 'bg-bg-subtle text-text-muted'
-                : 'bg-green-primary text-white shadow-md hover:shadow-lg active:scale-95'
+              ? 'bg-bg-subtle text-text-muted'
+              : 'bg-green-primary text-bg-base shadow-md hover:shadow-lg active:scale-95'
               }`}
           >
             <Send size={18} className="shrink-0" />

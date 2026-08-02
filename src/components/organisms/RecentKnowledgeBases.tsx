@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
+import { Upload } from 'lucide-react'
 import KnowledgeBaseItem from '@/components/molecules/KnowledgeBaseItem'
 import ChatOrQuizModal from '@/components/molecules/ChatOrQuizModal'
 import { Document, UserProgress } from '@/types'
@@ -23,13 +24,22 @@ export default function RecentKnowledgeBases({ documents, progressData }: Recent
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-text-primary">Recent Knowledge Bases</h2>
-        <Link
-          href="/dashboard"
-          className="text-xs font-bold text-green-primary hover:text-green-hover uppercase tracking-wider"
-        >
-          View All
-        </Link>
+        <h2 className="text-lg sm:text-xl font-bold text-text-primary">Recent Knowledge Bases</h2>
+        <div className="flex items-center gap-3">
+          {/* Compact upload button — visible only on mobile */}
+          <Link
+            href="/upload"
+            className="lg:hidden inline-flex items-center gap-1.5 text-xs font-bold text-green-primary hover:text-green-hover"
+          >
+            <Upload size={16} />
+          </Link>
+          <Link
+            href="/dashboard"
+            className="text-xs font-bold text-green-primary hover:text-green-hover uppercase tracking-wider"
+          >
+            View All
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-col gap-4">
