@@ -106,3 +106,17 @@ export interface ChatMessage {
   content: string
   source_pages?: number[]
 }
+
+/**
+ * Flashcard untuk mode hafalan (PRD V2 §3.2).
+ *
+ * Berbeda dengan QuizQuestion: flashcard tidak dinilai ketat,
+ * hanya mode santai latihan hafalan dengan Active Recall.
+ */
+export interface Flashcard {
+  id: string
+  front: string
+  back: string
+  /** Nomor halaman sumber konteks (opsional, untuk referensi) */
+  source_page?: number
+}

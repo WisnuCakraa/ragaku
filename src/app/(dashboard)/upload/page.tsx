@@ -97,7 +97,7 @@ export default function UploadPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-8 flex items-center gap-4">
         <Link href="/dashboard" className="text-text-muted hover:text-green-primary transition-colors">
           <ChevronLeft size={28} />

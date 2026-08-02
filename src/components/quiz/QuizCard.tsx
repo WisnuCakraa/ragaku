@@ -42,7 +42,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   const isEssay = question.type === 'essay'
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-bg-surface md:bg-bg-subtle/40 rounded-[2.5rem] p-6 md:p-12 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="w-full max-w-4xl mx-auto bg-bg-surface md:bg-bg-subtle/40 rounded-3xl sm:rounded-[2.5rem] p-4 sm:p-6 md:p-12 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
 
       {/* Header */}
       <div className="flex flex-col-reverse md:flex-row md:items-center justify-between gap-6 mb-12">
@@ -50,16 +50,18 @@ const QuizCard: React.FC<QuizCardProps> = ({
           {/* Timer + Speed Bonus: only for multiple choice */}
           {!isEssay && (
             <>
-              <div className="bg-bg-surface rounded-full px-5 py-2.5 shadow-sm border border-border-subtle flex items-center gap-3">
-                <Timer size={18} className="text-danger-text" strokeWidth={2.5} />
-                <span className="font-bold text-text-primary text-lg">
+              <div className="bg-bg-surface rounded-full px-3 sm:px-5 py-2 sm:py-2.5 shadow-sm border border-border-subtle flex items-center gap-2 sm:gap-3">
+                <Timer size={16} className="text-danger-text sm:hidden" strokeWidth={2.5} />
+                <Timer size={18} className="text-danger-text hidden sm:block" strokeWidth={2.5} />
+                <span className="font-bold text-text-primary text-base sm:text-lg">
                   {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
                 </span>
               </div>
               {isBonusActive && (
-                <div className="bg-warning-bg rounded-full px-4 py-2.5 shadow-sm flex items-center gap-2 border border-warning-border">
-                  <Zap size={16} className="text-warning-text fill-warning-text" />
-                  <span className="text-xs font-bold text-warning-text uppercase tracking-widest">Speed Bonus: 2X XP</span>
+                <div className="bg-warning-bg rounded-full px-3 sm:px-4 py-2 sm:py-2.5 shadow-sm flex items-center gap-2 border border-warning-border">
+                  <Zap size={14} className="text-warning-text fill-warning-text sm:hidden" />
+                  <Zap size={16} className="text-warning-text fill-warning-text hidden sm:block" />
+                  <span className="text-[10px] sm:text-xs font-bold text-warning-text uppercase tracking-widest">Speed Bonus</span>
                 </div>
               )}
             </>
@@ -103,8 +105,8 @@ const QuizCard: React.FC<QuizCardProps> = ({
           </ReactMarkdown>
         </div>
       ) : (
-        <div className="mb-10 pl-2">
-          <div className="text-xl md:text-2xl font-bold text-text-primary leading-tight">
+        <div className="mb-8 sm:mb-10 pl-2">
+          <div className="text-lg sm:text-xl md:text-2xl font-bold text-text-primary leading-tight">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
@@ -131,7 +133,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
           criteriaBreakdown={question.criteriaBreakdown}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 mb-10">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 mb-8 sm:mb-10">
           {(question.options ?? []).map((option, index) => {
             const isSelected = selectedAnswer === option
             const isCorrect = isAnswered && smartMatch(option, question.answer ?? '', question.options ?? [])

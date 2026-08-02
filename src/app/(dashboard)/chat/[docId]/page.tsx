@@ -3,7 +3,7 @@
 import React, { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Layers } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useChat } from '@/hooks/useChat'
 import ChatWindow from '@/components/chat/ChatWindow'
@@ -48,11 +48,6 @@ export default function ChatPage({ params }: ChatPageProps) {
     sendMessage(text, docId)
   }
 
-  // Quick action: minta ringkasan materi (fitur prominent yang banyak diminta responden)
-  const handleSummary = () => {
-    sendMessage('Buatkan ringkasan materi ini secara menyeluruh dengan poin-poin penting.', docId)
-  }
-
   if (!document) {
     return (
       <div className="flex h-[calc(100-64px)] items-center justify-center">
@@ -81,16 +76,28 @@ export default function ChatPage({ params }: ChatPageProps) {
           </div>
         </div>
 
-        <Link href={`/quiz/${docId}`}>
-          <Button
-            size="sm"
-            className="gap-2 bg-green-primary hover:bg-green-hover border-none text-bg-base shadow-sm"
-          >
-            <span className="hidden sm:inline">Mulai Quiz</span>
-            <span className="sm:hidden">Quiz</span>
-            <ChevronRight size={16} />
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href={`/flashcard/${docId}`}>
+            <Button
+              size="sm"
+              className="gap-2 bg-ai-bg hover:bg-ai-bg border border-ai-border text-ai-text shadow-sm"
+            >
+              <Layers size={16} />
+              <span className="hidden sm:inline">Flashcard</span>
+            </Button>
+          </Link>
+
+          <Link href={`/quiz/${docId}`}>
+            <Button
+              size="sm"
+              className="gap-2 bg-green-primary hover:bg-green-hover border-none text-bg-base shadow-sm"
+            >
+              <span className="hidden sm:inline">Mulai Quiz</span>
+              <span className="sm:hidden">Quiz</span>
+              <ChevronRight size={16} />
+            </Button>
+          </Link>
+        </div>
       </header>
 
       {error && (

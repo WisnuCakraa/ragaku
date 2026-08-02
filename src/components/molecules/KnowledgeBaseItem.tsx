@@ -51,7 +51,7 @@ export default function KnowledgeBaseItem({ document, progress, onClick }: Knowl
 
   return (
     <>
-      <Card 
+      <Card
         onClick={onClick}
         className={`flex items-center gap-4 p-4 rounded-3xl border-none shadow-sm hover:shadow-md transition-shadow group ${onClick ? 'cursor-pointer hover:bg-bg-subtle/50' : ''}`}
       >
@@ -65,11 +65,11 @@ export default function KnowledgeBaseItem({ document, progress, onClick }: Knowl
           <h3 className="text-sm font-bold text-text-primary truncate mb-2" title={document.title}>
             {document.title}
           </h3>
-          
+
           {/* Progress Bar & Label */}
           <div className="flex items-center gap-3">
             <div className="flex-1 bg-bg-subtle h-1.5 rounded-full overflow-hidden">
-              <div 
+              <div
                 className="bg-green-primary h-full transition-all duration-500 ease-out rounded-full"
                 style={{ width: `${Math.round(avgScore)}%` }}
               />
@@ -81,7 +81,7 @@ export default function KnowledgeBaseItem({ document, progress, onClick }: Knowl
         </div>
 
         {/* Delete Action */}
-        <button 
+        <button
           onClick={handleDeleteClick}
           className="p-2 text-text-muted hover:text-danger-text hover:bg-danger-bg rounded-lg transition-colors shrink-0 cursor-pointer"
           title="Delete Document"
@@ -98,7 +98,7 @@ export default function KnowledgeBaseItem({ document, progress, onClick }: Knowl
         size="sm"
       >
         <p className="text-sm text-text-secondary leading-relaxed mb-6 font-jakarta text-center">
-          Are you sure you want to delete <span className="font-bold text-text-primary">"{document.title}"</span>? All quizzes, history, and AI conversation data associated with this document will be lost forever.
+          Are you sure you want to delete <span className="font-bold text-text-primary">&ldquo;{document.title}&rdquo;</span>? All quizzes, history, and AI conversation data associated with this document will be lost forever.
         </p>
         <div className="flex items-center gap-4 w-full justify-center">
           <button

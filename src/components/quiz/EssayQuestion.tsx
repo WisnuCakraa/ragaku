@@ -58,7 +58,6 @@ function getScoreTier(partialScore: number): {
 }
 
 const EssayQuestion: React.FC<EssayQuestionProps> = ({
-  questionText,
   onSubmit,
   isSubmitting,
   isAnswered,

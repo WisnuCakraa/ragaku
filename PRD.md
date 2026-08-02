@@ -55,6 +55,7 @@ app/
     ├── upload/             ← Halaman upload PDF
     ├── chat/[docId]/       ← Halaman chat AI per dokumen
     ├── quiz/[docId]/       ← Halaman kuis per dokumen
+    ├── flashcard/[docId]/  ← Halaman flashcard hafalan per dokumen (V2)
     ├── review/             ← Halaman review riwayat kuis
     └── progress/           ← Halaman progress keseluruhan
 ```
@@ -289,9 +290,12 @@ app/
 | Method | Path | Fungsi |
 |---|---|---|
 | POST | `/api/upload` | Upload PDF + proses embedding |
-| POST | `/api/chat` | RAG chat per dokumen |
+| POST | `/api/chat` | RAG chat per dokumen + simpan history |
 | POST | `/api/quiz/generate` | Generate soal kuis |
 | POST | `/api/quiz/save` | Simpan hasil kuis + update progress |
+| POST | `/api/quiz/grade-essay` | Nilai soal essay (AI Semantic Grading) |
+| POST | `/api/flashcard/generate` | Generate flashcard hafalan (V2) |
+| POST | `/api/flashcard/save` | Simpan flashcard XP ke `flashcard_xp` (V2) |
 | GET | `/api/documents` | List semua dokumen user (jika diperlukan) |
 
 > Semua API route menggunakan Supabase server client dan mengecek sesi user. Jika tidak ada sesi → return 401.

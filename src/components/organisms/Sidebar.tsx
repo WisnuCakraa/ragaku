@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { User } from '@supabase/supabase-js'
 import {
   LayoutDashboard,
   LineChart,
@@ -26,7 +25,6 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isCollapsed, toggleCollapse, isMobileOpen, onCloseMobile }: SidebarProps) {
-  const [user, setUser] = useState<User | null>(null)
   const supabase = createClient()
   const router = useRouter()
   const pathname = usePathname()
@@ -37,24 +35,8 @@ export default function Sidebar({ isCollapsed, toggleCollapse, isMobileOpen, onC
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMounted(true) }, [])
 
-  useEffect(() => {
-    const getSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      setUser(session?.user ?? null)
-    }
-
-    getSession()
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-    })
-
-    return () => subscription.unsubscribe()
-  }, [supabase.auth])
-
   const handleLogout = async () => {
     await supabase.auth.signOut()
-    setUser(null)
     router.push('/')
     router.refresh()
   }
