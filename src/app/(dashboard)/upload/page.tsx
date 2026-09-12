@@ -111,7 +111,7 @@ export default function UploadPage() {
         </div>
       </div>
 
-      <Card className="p-10 border-none shadow-sm min-h-[400px] flex flex-col justify-center">
+      <Card className="p-10 border-none shadow-sm min-h-100 flex flex-col justify-center">
         {state === 'idle' && (
           <DropZone onFileSelect={handleFileSelect} />
         )}

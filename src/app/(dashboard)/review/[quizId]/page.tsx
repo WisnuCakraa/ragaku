@@ -92,7 +92,7 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
             <h1 className="heading-2 mb-2">{history.documents?.title || 'Dokumen'}</h1>
             <p className="text-text-secondary">Hasil Review Pembelajaran</p>
           </div>
-          <div className="bg-bg-subtle p-6 rounded-2xl flex flex-col items-center justify-center min-w-[140px] border border-border-default">
+          <div className="bg-bg-subtle p-6 rounded-2xl flex flex-col items-center justify-center min-w-35 border border-border-default">
             <span className="text-4xl font-black text-green-primary mb-1">{history.score}%</span>
             <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest text-center">
               {correctCount} / {totalQuestions} BENAR

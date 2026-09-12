@@ -83,7 +83,7 @@ const EssayQuestion: React.FC<EssayQuestionProps> = ({
           onChange={(e) => setAnswer(e.target.value)}
           disabled={isAnswered || isSubmitting}
           placeholder="Tuliskan argumen atau jawaban analisis kamu di sini..."
-          className="w-full min-h-[150px] bg-transparent resize-y outline-none text-text-primary text-base placeholder:text-text-secondary/50 font-medium disabled:opacity-70"
+          className="w-full min-h-37.5 bg-transparent resize-y outline-none text-text-primary text-base placeholder:text-text-secondary/50 font-medium disabled:opacity-70"
         />
 
         {!isAnswered && (
