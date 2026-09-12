@@ -1,5 +1,8 @@
 'use client'
 
+export const dynamic = 'force-dynamic'
+
+
 import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { FileText, CheckCircle, XCircle, Lightbulb, ChevronLeft } from 'lucide-react'
@@ -21,7 +24,7 @@ const PROCESSING_MESSAGES = [
   'Menyimpan ke database...',
 ]
 
-const MESSAGE_INTERVAL = 3000 // 3 detik per pesan
+const MESSAGE_INTERVAL = 3000
 
 export default function UploadPage() {
   const [state, setState] = useState<UploadState>('idle')

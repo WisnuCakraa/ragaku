@@ -5,8 +5,11 @@ import { useRouter } from 'next/navigation'
 import { QuizQuestion, QuizLevel } from '@/types'
 import { smartMatch } from '@/lib/rag/quiz-utils'
 
-const QUIZ_TIME_LIMIT = 120
-const BONUS_TIME_THRESHOLD = 90
+export const QUIZ_CONFIG: Record<QuizLevel, { timeLimit: number; bonusThreshold: number }> = {
+  beginner: { timeLimit: 120, bonusThreshold: 30 },
+  intermediate: { timeLimit: 180, bonusThreshold: 45 },
+  advanced: { timeLimit: 0, bonusThreshold: 0 }, // essay: no timer
+}
 
 /** Calculates XP for an essay question based on score + Mastery Bonus */
 function calcEssayXP(essayScore: number): number {
@@ -29,7 +32,7 @@ export const useQuiz = () => {
   const [error, setError] = useState<string | null>(null)
 
   // Gamification states
-  const [timeLeft, setTimeLeft] = useState(QUIZ_TIME_LIMIT)
+  const [timeLeft, setTimeLeft] = useState(0)
   const [xpEarned, setXpEarned] = useState(0)
   const [timeBonus, setTimeBonus] = useState(0)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
@@ -47,11 +50,10 @@ export const useQuiz = () => {
 
   useEffect(() => {
     const isEssayQuiz = questions.some((q) => q.type === 'essay')
-    
     // Disable timer completely for essay quizzes so student can write without timeout
     if (questions.length > 0 && !isFinished && !isLoading && !isEssayQuiz) {
       timerRef.current = setInterval(() => {
-        setTimeLeft((prev) => {
+        setTimeLeft((prev: number) => {
           if (prev <= 1) {
             clearInterval(timerRef.current!)
             setIsFinished(true)
@@ -76,7 +78,8 @@ export const useQuiz = () => {
     setScore(0)
     setIsFinished(false)
     setLevelUp(false)
-    setTimeLeft(QUIZ_TIME_LIMIT)
+    const config = QUIZ_CONFIG[level] || QUIZ_CONFIG.beginner
+    setTimeLeft(config.timeLimit)
     setXpEarned(0)
     setTimeBonus(0)
     setCurrentEssayScore(undefined)
@@ -203,7 +206,8 @@ export const useQuiz = () => {
       }
     }
 
-    const bonus = (!isEssayQuiz && timeLeft >= BONUS_TIME_THRESHOLD && score > 0) ? 20 : 0
+    const config = QUIZ_CONFIG[level] || QUIZ_CONFIG.beginner
+    const bonus = (!isEssayQuiz && timeLeft >= config.bonusThreshold && score > 0) ? 20 : 0
     const totalXP = baseXP + bonus
 
     setXpEarned(baseXP)
@@ -242,7 +246,7 @@ export const useQuiz = () => {
     setIsFinished(false)
     setLevelUp(false)
     setError(null)
-    setTimeLeft(QUIZ_TIME_LIMIT)
+    setTimeLeft(0)
     setXpEarned(0)
     setTimeBonus(0)
     setCurrentEssayScore(undefined)

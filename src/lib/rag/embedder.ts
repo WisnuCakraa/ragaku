@@ -86,7 +86,6 @@ export async function embedChunks(chunks: string[]): Promise<number[][]> {
       completed++
     }
 
-    // Progress log
     const percent = Math.round((completed / chunks.length) * 100)
     console.log(`[Embedder] Progress: ${completed}/${chunks.length} (${percent}%)`)
   }

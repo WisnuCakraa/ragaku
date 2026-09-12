@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpCircle, BookOpen, BadgeCheck, Zap, Sparkles, ArrowRight } from 'lucide-react'
-import { QuizLevel } from '@/types'
+import { ArrowUpCircle, BookOpen, BadgeCheck, Zap, Sparkles, ArrowRight, XCircle } from 'lucide-react'
+import { QuizLevel, QuizQuestion } from '@/types'
 import { XP_THRESHOLDS } from '@/lib/xp'
 import Button from '../ui/Button'
 
@@ -12,6 +12,10 @@ interface QuizResultProps {
   xpEarned: number
   timeBonus: number
   onRetry: () => void
+  totalQuestions?: number
+  correctAnswers?: number
+  isEssay?: boolean
+  questions?: QuizQuestion[]
 }
 
 const QuizResult: React.FC<QuizResultProps> = ({
@@ -21,16 +25,25 @@ const QuizResult: React.FC<QuizResultProps> = ({
   xpEarned,
   timeBonus,
   onRetry,
+  totalQuestions,
+  correctAnswers,
+  isEssay,
+  questions: quizQuestions = [],
 }) => {
   const isPassed = score >= 80
   const totalXP = xpEarned + timeBonus
 
+  // For essay: compute average score and mastery bonus from raw essay scores
+  const essayRawSum = quizQuestions.reduce((sum, q) => sum + (q.essayScore ?? 0), 0)
+  const essayAvgScore = quizQuestions.length > 0 ? Math.round(essayRawSum / quizQuestions.length) : 0
+  const masteryBonus = xpEarned - essayRawSum
+
+  // isPassed for essay uses the real average
+  const effectiveScore = isEssay ? essayAvgScore : score
+  const effectiveIsPassed = effectiveScore >= 80
+
   // Target XP for this tier — the cap for the rank progression bar.
   const currentThreshold = XP_THRESHOLDS[level].max
-
-  // Base points computation (mock based on score for UI)
-  const basePoints = xpEarned > 50 ? xpEarned - 50 : xpEarned
-  const perfectBonus = score === 100 ? 50 : 0
 
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[70vh] py-10 animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
@@ -50,11 +63,11 @@ const QuizResult: React.FC<QuizResultProps> = ({
           className="text-6xl md:text-7xl font-extrabold text-text-primary tracking-tight mb-4"
           style={{ fontFamily: 'Be Vietnam Pro', letterSpacing: '-0.02em' }}
         >
-          {isPassed ? (levelUp ? 'LEVEL UP!' : 'GREAT JOB!') : 'KEEP TRYING!'}
+          {effectiveIsPassed ? (levelUp ? 'LEVEL UP!' : 'GREAT JOB!') : 'KEEP TRYING!'}
         </h1>
 
         <p className="text-text-secondary text-lg max-w-lg mx-auto">
-          {isPassed
+          {effectiveIsPassed
             ? <>You&apos;ve mastered the <span className="font-bold text-green-primary capitalize">{level}</span> module with flying colors.</>
             : <>Review the material again and you&apos;ll get it next time.</>
           }
@@ -65,7 +78,7 @@ const QuizResult: React.FC<QuizResultProps> = ({
       <div className="flex flex-col md:flex-row gap-6 w-full mb-12 items-stretch">
 
         {/* Left Card: Final Score */}
-        <div className="flex-1 bg-bg-surface rounded-[2rem] p-8 shadow-xl shadow-green-primary/5 border border-border-default flex flex-col justify-center">
+        <div className="flex-1 bg-bg-surface rounded-4xl p-8 shadow-xl shadow-green-primary/5 border border-border-default flex flex-col justify-center">
           <div className="text-center mb-8">
             <h3 className="text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Final Score</h3>
             <div className="flex items-baseline justify-center gap-1">
@@ -102,43 +115,77 @@ const QuizResult: React.FC<QuizResultProps> = ({
           </div>
         </div>
 
-        {/* Right Card: Performance Bonus */}
-        <div className="flex-1 bg-bg-subtle rounded-[2rem] p-8 border border-border-subtle flex flex-col">
-          <h3 className="text-lg font-bold text-text-primary mb-6">Performance Bonus</h3>
+        {/* Right Card: Performance Summary */}
+        <div className="flex-1 bg-bg-subtle rounded-4xl p-8 border border-border-subtle flex flex-col">
+          <h3 className="text-lg font-bold text-text-primary mb-6">Performance Summary</h3>
 
           <div className="space-y-5 mb-auto">
-            {/* Base Points */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
-                  <BookOpen size={18} className="text-green-primary" />
+            {/* Accuracy / Correct Answers */}
+            {!isEssay && totalQuestions !== undefined && correctAnswers !== undefined && (
+              <>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
+                      <BadgeCheck size={18} className="text-green-primary" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-text-primary">Correct Answers</h4>
+                      <p className="text-[10px] text-text-secondary">Questions answered correctly</p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-green-primary">
+                    {correctAnswers} <span className="text-text-muted text-xs font-medium">/ {totalQuestions}</span>
+                  </span>
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-text-primary">Base Points</h4>
-                  <p className="text-[10px] text-text-secondary">Completed all questions</p>
-                </div>
-              </div>
-              <span className="text-sm font-bold text-green-primary">+{basePoints}</span>
-            </div>
 
-            {/* Perfect Bonus */}
-            {perfectBonus > 0 && (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
+                      <XCircle size={18} className="text-danger-text" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-text-primary">Incorrect Answers</h4>
+                      <p className="text-[10px] text-text-secondary">Questions answered incorrectly</p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-danger-text">
+                    {totalQuestions - correctAnswers} <span className="text-text-muted text-xs font-medium">/ {totalQuestions}</span>
+                  </span>
+                </div>
+              </>
+            )}
+
+            {isEssay && (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
-                    <BadgeCheck size={18} className="text-green-primary" />
+                    <BookOpen size={18} className="text-green-primary" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-text-primary">Perfect Bonus</h4>
-                    <p className="text-[10px] text-text-secondary">100% Accuracy achieved</p>
+                    <h4 className="text-sm font-bold text-text-primary">Average Score</h4>
+                    <p className="text-[10px] text-text-secondary">Overall essay evaluation</p>
                   </div>
                 </div>
-                <span className="text-sm font-bold text-green-primary">+{perfectBonus}</span>
+                <span className="text-sm font-bold text-text-primary">{essayAvgScore}%</span>
               </div>
             )}
 
-            {/* Speed Bonus */}
-            {timeBonus > 0 && (
+            {isEssay ? (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
+                    <Sparkles size={18} className="text-green-primary" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-text-primary">Mastery Bonus</h4>
+                    <p className="text-[10px] text-text-secondary">Score ≥ 80 or ≥ 95 for extra XP</p>
+                  </div>
+                </div>
+                <span className={`text-sm font-bold ${masteryBonus > 0 ? 'text-green-primary' : 'text-text-muted'}`}>
+                  {masteryBonus > 0 ? `+${masteryBonus} XP` : 'None'}
+                </span>
+              </div>
+            ) : (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-bg-surface flex items-center justify-center shadow-sm border border-border-default">
@@ -146,10 +193,12 @@ const QuizResult: React.FC<QuizResultProps> = ({
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-text-primary">Speed Bonus</h4>
-                    <p className="text-[10px] text-text-secondary">Finished under 2 minutes</p>
+                    <p className="text-[10px] text-text-secondary">Finished under time limit</p>
                   </div>
                 </div>
-                <span className="text-sm font-bold text-green-primary">+{timeBonus}</span>
+                <span className={`text-sm font-bold ${timeBonus > 0 ? 'text-green-primary' : 'text-text-muted'}`}>
+                  {timeBonus > 0 ? `Achieved (+${timeBonus})` : 'Missed'}
+                </span>
               </div>
             )}
           </div>

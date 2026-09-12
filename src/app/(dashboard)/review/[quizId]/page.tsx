@@ -21,6 +21,8 @@ interface HistoryQuestion {
   correctAnswer: string
   userAnswer: string
   explanation: string
+  /** Level Bloom soal (C1-C2 / C3-C4 / C5) — diinjeksikan prompt generator. */
+  bloomLevel?: string
 }
 
 interface QuizHistoryWithDoc {
@@ -115,9 +117,16 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
                 <span className="shrink-0 w-8 h-8 rounded-full bg-bg-subtle flex items-center justify-center font-bold text-text-secondary text-sm">
                   {idx + 1}
                 </span>
-                <p className="text-lg font-medium text-text-primary leading-relaxed">
-                  {q.question}
-                </p>
+                <div className="flex-1 min-w-0">
+                  {q.bloomLevel && (
+                    <span className="inline-flex items-center gap-1 mb-2 px-2 py-0.5 rounded-full bg-ai-bg/30 border border-ai-accent/30 text-[10px] font-bold text-ai-accent uppercase tracking-wider">
+                      Bloom {q.bloomLevel}
+                    </span>
+                  )}
+                  <p className="text-lg font-medium text-text-primary leading-relaxed">
+                    {q.question}
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">

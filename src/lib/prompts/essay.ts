@@ -1,21 +1,5 @@
 import { ScoringRubricItem } from '@/types'
 
-/**
- * Membangun prompt penilaian esai otomatis berbasis rubrik analitik.
- *
- * LANDASAN AKADEMIK (untuk skripsi):
- * 1. Analytic Rubric Scoring (Mertler, 2001; Arter & McTighe, 2001) —
- *    esai dinilai per kriteria dengan bobot, bukan satu nilai holistik.
- * 2. Polytomous / Partial Credit scoring (Generalized Partial Credit Model,
- *    Muraki, 1992) — setiap kriteria diberi skor parsial 0-100, BUKAN
- *    dichotomous (benar/salah). Esai sebagian benar mendapat sebagian poin.
- * 3. LLM-as-a-Judge + Natural Language Inference (Zheng et al., 2023) —
- *    LLM menilai MAKNA (semantic entailment), bukan kecocokan kata kunci.
- * 4. Chain-of-Thought Prompting (Wei et al., 2022) — LLM diminta berpikir
- *    bertahap (ekstrak makna → bandingkan rubrik → beri skor → feedback).
- * 5. Formative Feedback (Black & Wiliam, 1998) — output memuat pujian atas
- *    substansi benar + arahan perbaikan, bukan vonis semata.
- */
 export function buildEssayGradingPrompt(
   question: string,
   studentAnswer: string,

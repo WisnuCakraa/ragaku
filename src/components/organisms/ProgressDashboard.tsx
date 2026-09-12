@@ -84,9 +84,11 @@ export function ProgressDashboard({ history, progress }: ProgressDashboardProps)
   // Compute chart data from filtered history (last 10 quizzes)
   const chartData = useMemo(() => {
     return filteredHistory
+      .filter((h) => h.score > 0)
       .slice(0, 10)
       .reverse()
-      .map((h) => ({
+      .map((h, i) => ({
+        xKey: i + 1,
         score: h.score,
         date: new Date(h.created_at).toLocaleDateString('id-ID', {
           day: '2-digit',
@@ -218,17 +220,21 @@ export function ProgressDashboard({ history, progress }: ProgressDashboardProps)
             </span>
           </div>
 
-          <div className="flex-1 min-h-[250px] w-full">
+          <div className="flex-1 min-h-62.5 w-full">
             {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: -20 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />
                   <XAxis
-                    dataKey="date"
+                    dataKey="xKey"
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
                     dy={10}
+                    tickFormatter={(val) => {
+                      const item = chartData[val - 1]
+                      return item ? item.date : val
+                    }}
                   />
                   <YAxis
                     domain={[0, 100]}
@@ -239,6 +245,10 @@ export function ProgressDashboard({ history, progress }: ProgressDashboardProps)
                   <Tooltip
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', backgroundColor: 'var(--color-bg-surface)', color: 'var(--color-text-primary)', fontWeight: 'bold' }}
                     itemStyle={{ color: 'var(--color-green-primary)' }}
+                    labelFormatter={(val) => {
+                      const item = chartData[Number(val) - 1]
+                      return item ? `${item.date}` : val
+                    }}
                   />
                   <Line
                     type="monotone"

@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { ChevronLeft, Layers, Sparkles, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useFlashcard } from '@/hooks/useFlashcard'
+import { useSessionGuard } from '@/hooks/useSessionGuard'
 import FlashcardViewer, { FlashcardResult } from '@/components/flashcard/FlashcardViewer'
 import Button from '@/components/ui/Button'
 import { Document } from '@/types'
@@ -33,6 +33,7 @@ export default function FlashcardPage({ params }: FlashcardPageProps) {
   } = useFlashcard()
   const router = useRouter()
   const supabase = createClient()
+  const { setActive } = useSessionGuard()
 
   useEffect(() => {
     const fetchDocument = async () => {
@@ -56,6 +57,11 @@ export default function FlashcardPage({ params }: FlashcardPageProps) {
     fetchDocument()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docId])
+
+  // agar sidebar/logout ter-intercept dengan modal konfirmasi.
+  useEffect(() => {
+    setActive(cards.length > 0 && !isFinished && !isLoading)
+  }, [cards.length, isFinished, isLoading, setActive])
 
   if (!document) {
     return (
@@ -128,13 +134,13 @@ export default function FlashcardPage({ params }: FlashcardPageProps) {
       {/* Header */}
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-3 min-w-0">
-          <Link
-            href={`/chat/${docId}`}
+          <button
+            onClick={() => router.push(`/chat/${docId}`)}
             className="p-2 hover:bg-bg-subtle rounded-lg transition-colors text-text-muted hover:text-green-primary shrink-0"
             aria-label="Kembali"
           >
             <ChevronLeft size={20} />
-          </Link>
+          </button>
           <div className="min-w-0">
             <h1 className="text-base sm:text-lg font-bold text-text-primary truncate">{document.title}</h1>
             <p className="text-[10px] text-text-muted uppercase tracking-wider font-semibold flex items-center gap-1">

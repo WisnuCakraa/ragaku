@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
             back: c.back ?? '',
           })).filter((c: Flashcard) => c.front && c.back)
 
-          if (cards.length > 0) break
+          if (cards!.length > 0) break
         }
       } catch (err) {
         console.error(`Flashcard attempt ${attempts + 1} failed:`, err)

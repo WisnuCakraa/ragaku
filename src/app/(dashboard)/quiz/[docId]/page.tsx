@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { ChevronLeft, Sparkles, Star, AlertTriangle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useQuiz } from '@/hooks/useQuiz'
+import { useSessionGuard } from '@/hooks/useSessionGuard'
 import QuizCard from '@/components/quiz/QuizCard'
 import QuizResult from '@/components/quiz/QuizResult'
 import { LeagueCard } from '@/components/molecules/LeagueCard'
@@ -52,6 +53,7 @@ export default function QuizPage({ params }: QuizPageProps) {
 
   const router = useRouter()
   const supabase = createClient()
+  const { setActive } = useSessionGuard()
 
   useEffect(() => {
     const fetchData = async () => {
@@ -98,14 +100,16 @@ export default function QuizPage({ params }: QuizPageProps) {
   }
 
   useEffect(() => {
-    if (view === 'quiz' && timeLeft === 0 && !isFinished) {
+    const isEssayQuiz = questions.some(q => q.type === 'essay')
+    if (view === 'quiz' && timeLeft === 0 && !isFinished && !isEssayQuiz) {
       handleTimeout(docId, selectedLevel)
     }
-  }, [timeLeft, view, isFinished, docId, selectedLevel, handleTimeout])
+  }, [timeLeft, view, isFinished, questions, docId, selectedLevel, handleTimeout])
 
   useEffect(() => {
     let interval: NodeJS.Timeout
     if (isLoading) {
+
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoadingStep(0)
       interval = setInterval(() => {
@@ -116,6 +120,11 @@ export default function QuizPage({ params }: QuizPageProps) {
       if (interval) clearInterval(interval)
     }
   }, [isLoading])
+
+  // agar sidebar/logout ter-intercept dengan modal konfirmasi.
+  useEffect(() => {
+    setActive(view === 'quiz' && questions.length > 0 && !isFinished)
+  }, [view, questions.length, isFinished, setActive])
 
   const isLevelLocked = (level: QuizLevel) => {
     if (!progress) return level !== 'beginner'
@@ -244,20 +253,30 @@ export default function QuizPage({ params }: QuizPageProps) {
                 <p className="text-text-secondary mb-8">{error}</p>
                 <Button onClick={handleRetrySameLevel}>Coba Lagi</Button>
               </div>
-            ) : isFinished ? (
-              <QuizResult
-                score={Math.round((score / questions.length) * 100)}
-                level={selectedLevel}
-                levelUp={levelUp}
-                xpEarned={xpEarned}
-                timeBonus={timeBonus}
-                onRetry={handleRetrySameLevel}
-              />
+            ) : isFinished ? ((() => {
+              const isEssayQuiz = questions.some(q => q.type === 'essay')
+              const mcScore = Math.round((score / questions.length) * 100)
+              return (
+                <QuizResult
+                  score={isEssayQuiz ? 0 : mcScore}
+                  level={selectedLevel}
+                  levelUp={levelUp}
+                  xpEarned={xpEarned}
+                  timeBonus={timeBonus}
+                  onRetry={handleRetrySameLevel}
+                  totalQuestions={questions.length}
+                  correctAnswers={isEssayQuiz ? 0 : score}
+                  isEssay={isEssayQuiz}
+                  questions={questions}
+                />
+              )
+            })()
             ) : questions.length > 0 ? (
               <QuizCard
                 question={questions[currentIndex]}
                 currentIndex={currentIndex}
                 total={questions.length}
+                level={selectedLevel}
                 timeLeft={timeLeft}
                 onAnswer={answerQuestion}
                 onNext={() => nextQuestion(docId, selectedLevel)}

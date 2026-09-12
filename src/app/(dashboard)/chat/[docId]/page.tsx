@@ -3,7 +3,7 @@
 import React, { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ChevronLeft, ChevronRight, Layers } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Layers, Info, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useChat } from '@/hooks/useChat'
 import ChatWindow from '@/components/chat/ChatWindow'
@@ -18,6 +18,7 @@ interface ChatPageProps {
 export default function ChatPage({ params }: ChatPageProps) {
   const { docId } = use(params)
   const [document, setDocument] = useState<Document | null>(null)
+  const [showPageInfo, setShowPageInfo] = useState(true)
   const { messages, isLoading, error, sendMessage, loadHistory } = useChat()
   const router = useRouter()
   const supabase = createClient()
@@ -60,7 +61,7 @@ export default function ChatPage({ params }: ChatPageProps) {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden -m-4 sm:-m-6 lg:-m-8 bg-bg-base">
+    <div className="flex flex-col h-[calc(100vh-64px)] md:h-screen overflow-hidden -m-4 sm:-m-6 lg:-m-8 bg-bg-base">
       <header className="bg-bg-surface border-b border-border-default px-4 py-3 flex items-center justify-between shadow-sm z-10 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <Link
@@ -99,6 +100,23 @@ export default function ChatPage({ params }: ChatPageProps) {
           </Link>
         </div>
       </header>
+
+      {showPageInfo && (
+        <div className="bg-bg-subtle border-b border-border-default px-4 py-2 text-xs text-text-secondary flex items-start gap-2 shrink-0">
+          <Info size={14} className="text-text-muted shrink-0 mt-0.5" />
+          <p className="flex-1">
+            <strong className="text-text-primary">Catatan nomor halaman:</strong> Sitasi (Hal. X) merujuk pada urutan halaman fisik PDF (termasuk cover, daftar isi, kata pengantar), bukan nomor cetak di pojok halaman.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowPageInfo(false)}
+            className="shrink-0 text-text-muted hover:text-text-primary transition-colors"
+            aria-label="Tutup info"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="bg-danger-bg border-b border-danger-border px-4 py-2 text-xs text-danger-text font-medium flex items-center gap-2 shrink-0">

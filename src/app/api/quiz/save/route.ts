@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     // Use admin client for all DB writes (bypasses RLS)
     const supabase = createAdminClient()
 
-    // 1. Save to quiz_history
+    // Save to quiz_history
     const { error: historyError } = await supabase
       .from('quiz_history')
       .insert({
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to save quiz history' }, { status: 500 })
     }
 
-    // 2. Update User Progress
+    // Update User Progress
     const { data: progress, error: progressFetchError } = await supabase
       .from('user_progress')
       .select('*')
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     const currentMaxLevel: QuizLevel = (progress?.current_level as QuizLevel) || 'beginner'
     const currentXP = progress?.xp || 0
     const newXP = currentXP + (xpEarned || 0)
-    
+
     let levelUp = false
     let nextLevel: QuizLevel = currentMaxLevel
 
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
         })
         .select()
         .single()
-      
+
       if (insertError) throw insertError
       finalProgress = newProgress as unknown as UserProgress
     } else {
@@ -130,10 +130,10 @@ export async function POST(req: NextRequest) {
       finalProgress = updatedProgress as unknown as UserProgress
     }
 
-    return NextResponse.json({ 
-      success: true, 
-      progress: finalProgress, 
-      levelUp 
+    return NextResponse.json({
+      success: true,
+      progress: finalProgress,
+      levelUp
     })
 
   } catch (error) {

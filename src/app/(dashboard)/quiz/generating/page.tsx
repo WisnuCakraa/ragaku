@@ -17,6 +17,9 @@
 
 import { GeneratingQuizLoader } from '@/components/organisms/GeneratingQuizLoader'
 
+// Skip static prerender — komponen client-heavy tidak cocok di-prerender.
+export const dynamic = 'force-dynamic'
+
 interface GeneratingPageProps {
   searchParams: { file?: string }
 }

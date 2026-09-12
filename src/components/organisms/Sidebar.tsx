@@ -1,9 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { usePathname } from 'next/navigation'
+import { useSessionGuard } from '@/hooks/useSessionGuard'
 import {
   LayoutDashboard,
   LineChart,
@@ -25,9 +24,8 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isCollapsed, toggleCollapse, isMobileOpen, onCloseMobile }: SidebarProps) {
-  const supabase = createClient()
-  const router = useRouter()
   const pathname = usePathname()
+  const { requestNavigation } = useSessionGuard()
 
   const [mounted, setMounted] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
@@ -35,10 +33,9 @@ export default function Sidebar({ isCollapsed, toggleCollapse, isMobileOpen, onC
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMounted(true) }, [])
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-    router.push('/')
-    router.refresh()
+  const handleLogout = () => {
+    // Intercept logout lewat session guard juga
+    requestNavigation('__logout__')
   }
 
   const navLinks = [
@@ -104,10 +101,12 @@ export default function Sidebar({ isCollapsed, toggleCollapse, isMobileOpen, onC
           {navLinks.map((link) => {
             const isActive = pathname.startsWith(link.href)
             return (
-              <Link
+              <button
                 key={link.name}
-                href={link.href}
-                onClick={onCloseMobile}
+                onClick={() => {
+                  onCloseMobile()
+                  requestNavigation(link.href)
+                }}
                 className={`flex items-center gap-4 px-4 py-3 rounded-full transition-colors group ${isActive
                   ? 'bg-green-soft text-green-primary font-bold shadow-sm'
                   : 'text-text-secondary hover:bg-bg-subtle hover:text-text-primary font-medium'
@@ -116,7 +115,7 @@ export default function Sidebar({ isCollapsed, toggleCollapse, isMobileOpen, onC
               >
                 <link.icon size={20} className={`shrink-0 ${isActive ? 'text-green-primary' : 'text-text-secondary group-hover:text-text-primary'}`} />
                 <span className={`whitespace-nowrap ${isCollapsed ? 'md:hidden' : ''}`}>{link.name}</span>
-              </Link>
+              </button>
             )
           })}
         </nav>

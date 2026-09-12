@@ -1,6 +1,7 @@
 import React from 'react'
 import { Timer, Zap, Sparkles } from 'lucide-react'
-import { QuizQuestion } from '@/types'
+import { QuizQuestion, QuizLevel } from '@/types'
+import { QUIZ_CONFIG } from '@/hooks/useQuiz'
 import QuizOption from './QuizOption'
 import EssayQuestion from './EssayQuestion'
 import Button from '../ui/Button'
@@ -12,6 +13,7 @@ interface QuizCardProps {
   question: QuizQuestion
   currentIndex: number
   total: number
+  level: QuizLevel
   timeLeft: number
   onAnswer: (answer: string) => void
   onNext: () => void
@@ -26,6 +28,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   question,
   currentIndex,
   total,
+  level,
   timeLeft,
   onAnswer,
   onNext,
@@ -38,7 +41,7 @@ const QuizCard: React.FC<QuizCardProps> = ({
   const progress = ((currentIndex + 1) / total) * 100
   const minutes = Math.floor(timeLeft / 60)
   const seconds = timeLeft % 60
-  const isBonusActive = timeLeft >= 90
+  const isBonusActive = timeLeft >= (QUIZ_CONFIG[level]?.bonusThreshold || 30)
   const isEssay = question.type === 'essay'
 
   return (
@@ -47,7 +50,6 @@ const QuizCard: React.FC<QuizCardProps> = ({
       {/* Header */}
       <div className="flex flex-col-reverse md:flex-row md:items-center justify-between gap-6 mb-12">
         <div className="flex items-center gap-3">
-          {/* Timer + Speed Bonus: only for multiple choice */}
           {!isEssay && (
             <>
               <div className="bg-bg-surface rounded-full px-3 sm:px-5 py-2 sm:py-2.5 shadow-sm border border-border-subtle flex items-center gap-2 sm:gap-3">

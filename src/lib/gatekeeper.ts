@@ -40,13 +40,9 @@ export function isInjectionAttempt(query: string): boolean {
   return INJECTION_PATTERNS.some((pattern) => pattern.test(query))
 }
 
-/**
- * Result dari gatekeeper check.
- */
+
 export interface GateKeeperResult {
-  /** `true` jika query di-block (tidak diteruskan ke LLM). */
   blocked: boolean
-  /** Pesan yang ditampilkan ke user jika di-block. */
   message?: string
 }
 

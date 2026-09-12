@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react'
 import { FileText } from 'lucide-react'
+import { validateFile } from '@/utils'
 
 interface DropZoneProps {
   onFileSelect: (file: File) => void
@@ -41,14 +42,12 @@ const DropZone: React.FC<DropZoneProps> = ({ onFileSelect, disabled = false }) =
   }
 
   const validateAndSelect = (file: File) => {
-    if (file.type !== 'application/pdf') {
-      alert('Hanya file PDF yang diperbolehkan.')
+    const error = validateFile(file)
+
+    if (error) {
+      alert(error)
       return
     }
-    // if (file.size > 10 * 1024 * 1024) {
-    //   alert('Ukuran file maksimal 10MB.')
-    //   return
-    // }
     onFileSelect(file)
   }
 

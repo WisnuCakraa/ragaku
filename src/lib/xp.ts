@@ -17,34 +17,31 @@ import { QuizLevel } from '@/types'
 export const XP_THRESHOLDS = {
   beginner: { min: 0, max: 500 },
   intermediate: { min: 500, max: 1200 },
-  /** `max` is a display target only — advanced is the highest level. */
   advanced: { min: 1200, max: 2000 },
 } as const
 
 /**
- * Determine the user's level from their total XP.
+ * Jumlah soal per level kuis (Bug 3: Silver = 10 soal).
+ * Bronze (beginner) = 5 soal pilihan ganda (C1-C2)
+ * Silver (intermediate) = 10 soal pilihan ganda (C3-C4)
+ * Gold (advanced) = 2 soal essay (C5)
  */
+export const QUESTIONS_PER_LEVEL = {
+  beginner: 5,
+  intermediate: 10,
+  advanced: 2,
+} as const
+
 export function getLevelFromXp(totalXp: number): QuizLevel {
   if (totalXp >= XP_THRESHOLDS.advanced.min) return 'advanced'
   if (totalXp >= XP_THRESHOLDS.intermediate.min) return 'intermediate'
   return 'beginner'
 }
 
-/**
- * The XP width of a single tier (how much XP it spans).
- */
 export function getTierXpRange(level: QuizLevel): number {
   return XP_THRESHOLDS[level].max - XP_THRESHOLDS[level].min
 }
 
-/**
- * Progress within a specific tier for a given total XP.
- *
- * - Returns `0` if the user hasn't entered this tier yet.
- * - Caps at the tier's full range once completed.
- *
- * Useful for LeagueCards that show per-tier progress bars.
- */
 export function getXpProgressInTier(totalXp: number, level: QuizLevel): number {
   const { min, max } = XP_THRESHOLDS[level]
   if (totalXp <= min) return 0
@@ -52,9 +49,6 @@ export function getXpProgressInTier(totalXp: number, level: QuizLevel): number {
   return totalXp - min
 }
 
-/**
- * Human-readable tier name (English label used across the UI).
- */
 export function getTierLabel(level: QuizLevel): string {
   switch (level) {
     case 'beginner':
@@ -66,9 +60,6 @@ export function getTierLabel(level: QuizLevel): string {
   }
 }
 
-/**
- * Human-readable title shown in the user level pill / dashboard.
- */
 export function getTierTitle(level: QuizLevel): string {
   switch (level) {
     case 'beginner':

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Sparkles, CheckCircle2, XCircle, AlertCircle, Loader2 } from 'lucide-react'
 import Button from '../ui/Button'
 import ReactMarkdown from 'react-markdown'
@@ -15,10 +15,6 @@ interface EssayQuestionProps {
   criteriaBreakdown?: CriteriaBreakdownItem[]
 }
 
-/**
- * Menentukan tier visual berdasarkan partial score (polytomous, 0-100).
- * Threshold mengikuti makna politomus di prompt grading.
- */
 function getScoreTier(partialScore: number): {
   icon: React.ReactNode
   barClass: string
@@ -58,6 +54,7 @@ function getScoreTier(partialScore: number): {
 }
 
 const EssayQuestion: React.FC<EssayQuestionProps> = ({
+  questionText,
   onSubmit,
   isSubmitting,
   isAnswered,
@@ -66,6 +63,11 @@ const EssayQuestion: React.FC<EssayQuestionProps> = ({
   criteriaBreakdown,
 }) => {
   const [answer, setAnswer] = useState('')
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    setAnswer('')
+  }, [questionText])
 
   const handleSubmit = () => {
     if (answer.trim().length > 5) {
@@ -138,7 +140,6 @@ const EssayQuestion: React.FC<EssayQuestionProps> = ({
             </ReactMarkdown>
           </div>
 
-          {/* Criteria Breakdown — Partial Score Progress Bar */}
           {criteriaBreakdown && criteriaBreakdown.length > 0 && (
             <div className="pt-4 border-t border-border-subtle/60">
               <h5 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-3">
@@ -165,7 +166,6 @@ const EssayQuestion: React.FC<EssayQuestionProps> = ({
                             </span>
                           </div>
 
-                          {/* Progress bar partial score */}
                           <div className="flex items-center gap-2 mb-1">
                             <div className="flex-1 h-2 bg-bg-base rounded-full overflow-hidden">
                               <div
