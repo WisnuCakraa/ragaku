@@ -7,12 +7,12 @@
 
 ## 0. Ringkasan Produk
 
-**Ragaku** adalah aplikasi web _AI Study Assistant_ berbasis RAG (Retrieval-Augmented Generation) yang membantu mahasiswa menguasai materi kuliah secara adaptif. Pengguna mengunggah file PDF materi kuliah, lalu dapat berinteraksi melalui tiga mode utama: **Chat AI**, **Kuis Adaptif**, dan **Review Pembelajaran**.
+**Ragaku** adalah aplikasi web _AI Study Assistant_ berbasis RAG (Retrieval-Augmented Generation) yang membantu siswa menguasai materi kuliah secara adaptif. Pengguna mengunggah file PDF materi kuliah, lalu dapat berinteraksi melalui tiga mode utama: **Chat AI**, **Kuis Adaptif**, dan **Review Pembelajaran**.
 
 | Atribut | Nilai |
 |---|---|
 | **Tipe produk** | Web app (SaaS, single-tenant per user) |
-| **Target pengguna** | Mahasiswa S1/S2 yang ingin belajar mandiri dari materi PDF |
+| **Target pengguna** | Siswa yang ingin belajar mandiri dari materi PDF |
 | **Bahasa antarmuka** | Indonesia (UI), konten AI bisa bahasa Indonesia atau inggris sesuai dokumen |
 | **Platform** | Desktop-first, mobile-responsive |
 | **Konteks pengembangan** | Skripsi / Tugas Akhir — bukan produk komersial |
