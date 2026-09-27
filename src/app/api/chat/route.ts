@@ -50,6 +50,20 @@ export async function POST(req: NextRequest) {
     // 3. Call AI
     const answer = await generateChatCompletion(messages)
 
+    // Jika AI menyatakan informasi tidak ditemukan dalam dokumen,
+    // kosongkan source_pages agar badge sitasi tidak muncul (kontradiktif).
+    const NOT_FOUND_SIGNALS = [
+      'tidak ditemukan dalam dokumen',
+      'not found in the document',
+      'informasi tersebut tidak',
+      'tidak ada dalam dokumen',
+      'tidak terdapat dalam dokumen',
+    ]
+    const isNotFound = NOT_FOUND_SIGNALS.some((signal) =>
+      answer?.toLowerCase().includes(signal.toLowerCase())
+    )
+    const finalSourcePages = isNotFound ? [] : sourcePages
+
     // 4. Persist chat history ke DB (admin client bypass RLS)
     //    Simpan pesan user + AI bersamaan; kalau gagal, chat tetap berfungsi.
     try {
@@ -66,7 +80,7 @@ export async function POST(req: NextRequest) {
           doc_id: docId,
           role: 'assistant',
           content: answer,
-          source_pages: sourcePages,
+          source_pages: finalSourcePages,
         },
       ])
     } catch (persistError) {
@@ -76,7 +90,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       answer,
-      source_pages: sourcePages
+      source_pages: finalSourcePages
     })
 
   } catch (error) {
